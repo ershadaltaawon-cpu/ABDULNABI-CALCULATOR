@@ -118,10 +118,126 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Intro Screen Styling */
+        /* Top Optional Guide Bar in Page 1 */
+        .top-optional-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f0fdf4 100%);
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+
+        .top-optional-label {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #0c4a6e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-optional-btn {
+            background: #ffffff;
+            color: #0369a1;
+            border: 1.5px solid #0284c7;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .top-optional-btn:hover {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        /* Enhanced Page 1 Styling */
         .intro-box {
+            background: linear-gradient(180deg, #f7fcf9 0%, #f8fafc 100%);
+            border: 1.5px solid #c7ebd5;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            line-height: 1.8;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .intro-spotlight {
+            background: linear-gradient(135deg, #143628 0%, #1b4332 55%, #2d6a4f 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(27, 67, 50, 0.16);
+        }
+
+        .intro-spotlight-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.02rem;
+            font-weight: 900;
+            color: #80ed99;
+            margin-bottom: 6px;
+        }
+
+        .intro-spotlight p {
+            font-size: 0.89rem;
+            color: #f0fdf4;
+            line-height: 1.8;
+        }
+
+        .goals-showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .goal-tile {
+            background: #ffffff;
+            border: 1px solid #d8f3dc;
+            border-right: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 11px 12px;
+            box-shadow: 0 3px 10px rgba(27, 67, 50, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .goal-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(27, 67, 50, 0.08);
+        }
+
+        .goal-tile-title {
+            font-size: 0.86rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .goal-tile-desc {
+            font-size: 0.8rem;
+            color: #475569;
+            line-height: 1.65;
+        }
+
+        .usage-guide-box {
             background: #f8fafc;
-            border: 1.5px solid #d8f3dc;
+            border: 1.5px solid #bae6fd;
             border-radius: 14px;
             padding: 16px;
             margin-bottom: 14px;
@@ -129,8 +245,8 @@
         }
 
         .intro-block {
-            margin-bottom: 14px;
-            padding-bottom: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
             border-bottom: 1px dashed #cbd5e1;
         }
 
@@ -144,15 +260,48 @@
             color: var(--primary);
             font-size: 0.98rem;
             font-weight: 900;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             display: flex;
             align-items: center;
             gap: 7px;
         }
 
-        .intro-block p {
-            font-size: 0.88rem;
-            color: #374151;
+        .intro-block-title.centered-title {
+            justify-content: center;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .usage-guide-title {
+            color: #0369a1;
+            font-size: 1rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .guide-list {
+            list-style: none;
+            display: grid;
+            gap: 7px;
+            margin-top: 6px;
+        }
+
+        .guide-list li {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.85rem;
+            color: #334155;
+            line-height: 1.65;
+        }
+
+        .guide-item-title {
+            color: #0369a1;
+            font-weight: 900;
         }
 
         .credits-grid {
@@ -164,16 +313,22 @@
 
         .credit-card {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 10px 12px;
+            border: 1px solid #dcfce7;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(27, 67, 50, 0.04);
         }
 
         .credit-role {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 800;
             color: var(--secondary);
             margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .credit-names {
@@ -181,6 +336,7 @@
             font-weight: 700;
             color: var(--text-dark);
             line-height: 1.75;
+            text-align: center;
         }
 
         .thanks-centered-card {
@@ -188,16 +344,10 @@
             margin: 12px auto 0;
             text-align: center;
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #dcfce7;
+            border-radius: 12px;
             padding: 12px 14px;
-        }
-
-        .thanks-centered-card .credit-role {
-            justify-content: center;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            box-shadow: 0 3px 10px rgba(27, 67, 50, 0.04);
         }
 
         .nowrap-line {
@@ -208,6 +358,9 @@
         @media (max-width: 560px) {
             .nowrap-line {
                 white-space: normal;
+            }
+            .goals-showcase-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -438,6 +591,29 @@
             line-height: 1.7;
         }
 
+        .domain-averages-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .domain-avg-pill {
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-radius: 9px;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .domain-avg-pill strong {
+            display: block;
+            color: #1e3a8a;
+            font-size: 0.92rem;
+            margin-top: 2px;
+        }
+
         .recommendation-box {
             background: #eff6ff;
             border: 1.5px solid #93c5fd;
@@ -446,6 +622,18 @@
             font-size: 0.86rem;
             color: #1e3a8a;
             line-height: 1.75;
+        }
+
+        .guidance-principle-note {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border-right: 3px solid #1d4ed8;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #1e293b;
+            font-weight: 700;
+            line-height: 1.65;
         }
 
         .apply-rec-btn {
@@ -1091,6 +1279,9 @@
             .dashboard-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
+            .domain-averages-strip {
+                grid-template-columns: 1fr;
+            }
             .action-btns-row {
                 grid-template-columns: 1fr;
             }
@@ -1128,30 +1319,54 @@
     </header>
 
     <div class="content">
-        <!-- Step Intro: Before Opening Calculator -->
+        <!-- Page 1: Attractive Intro, Goals, General Supervision, Follow-up, Assistant Principals & Special Thanks -->
         <div id="stepIntro" class="step-section active">
+            <div class="top-optional-bar">
+                <span class="top-optional-label">
+                    <i class="fa-solid fa-book-reader"></i> دليل الاستخدام متاح كخيار إضافي:
+                </span>
+                <button type="button" class="top-optional-btn" onclick="showSection('stepIntroDetails')">
+                    <i class="fa-solid fa-sliders"></i> تعليمات الاستخدام لكل عناصر الحاسبة
+                </button>
+            </div>
+
             <div class="intro-box">
-                <div class="intro-block">
-                    <div class="intro-block-title">
-                        <i class="fa-solid fa-calculator"></i> ما هي حاسبة التعاون؟
+                <div class="intro-spotlight">
+                    <div class="intro-spotlight-head">
+                        <i class="fa-solid fa-sparkles"></i> مقدمة حاسبة التعاون
                     </div>
                     <p>
-                        حاسبة التعاون للمعدل الفصلي والتراكمي هي أداة إلكترونية تفاعلية صُممت لطلبة مدرسة التعاون الثانوية للبنين لمساعدتهم على حساب معدلاتهم الفصلية والتراكمية، ومعرفة ساعاتهم المجتازة وغير المجتازة والمتبقية للتخرج، ومحاكاة التحسين والدور الثاني وفق الأنظمة المعتمدة.
+                        أداة إلكترونية تفاعلية متكاملة لطلبة مدرسة التعاون الثانوية للبنين تمنحك متابعة دقيقة وفورية لمعدلك الفصلي والتراكمي وساعاتك المعتمدة عبر الفصول الستة، مع مؤشرات دائرية متدرجة الألوان، ومحاكاة التحسين والدور الثاني، واستكشاف مقررات المسارات التخصصية بالساعات، وتحليل نقاط القوة والضعف، وإصدار التقرير النهائي.
                     </p>
                 </div>
 
                 <div class="intro-block">
                     <div class="intro-block-title">
-                        <i class="fa-solid fa-bullseye"></i> الهدف
+                        <i class="fa-solid fa-bullseye"></i> أهداف الحاسبة
                     </div>
-                    <p>
-                        تمكين الطالب وولي أمره والمرشد الأكاديمي من متابعة الأداء الدراسي بدقة ووضوح عبر الفصول الدراسية الستة، ودعم اتخاذ القرارات الأكاديمية والمهنية المبكرة وتخطيط المسار الدراسي نحو التخرج.
-                    </p>
+                    <div class="goals-showcase-grid">
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-circle-notch"></i> متابعة المعدل والساعات</div>
+                            <div class="goal-tile-desc">عرض المعدلين الفصلي والتراكمي بحلقات دائرية ملونة ومتابعة الساعات المجتازة وغير المجتازة والمتبقية من 156 ساعة.</div>
+                        </div>
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-compass"></i> دعم اختيار المسار</div>
+                            <div class="goal-tile-desc">استعراض مقررات المسارات بالساعات وتحليل نقاط القوة والضعف لاقتراح المسار الملائم لقدراتك وميولك.</div>
+                        </div>
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-sliders"></i> ضوابط التحسين والدور الثاني</div>
+                            <div class="goal-tile-desc">تطبيق ضوابط التحسين والمقررات الإضافية والدور الثاني وقيود الساعات والترفيع بدقة ووضوح.</div>
+                        </div>
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-chart-line"></i> التقرير النهائي والرسوم</div>
+                            <div class="goal-tile-desc">إصدار تقرير شامل برسم بياني تفاعلي ومشاركته بسهولة مع ولي الأمر والمرشد الأكاديمي عبر واتساب.</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="intro-block">
-                    <div class="intro-block-title">
-                        <i class="fa-solid fa-award"></i> الإشراف والمتابعة والشكر الخاص
+                    <div class="intro-block-title centered-title">
+                        <i class="fa-solid fa-award"></i> الإشراف العام والمتابعة والمديرون المساعدون والشكر الخاص
                     </div>
                     <div class="credits-grid">
                         <div class="credit-card">
@@ -1190,6 +1405,28 @@
 
             <button type="button" class="btn" onclick="openCalculatorFromIntro()">
                 الدخول إلى الحاسبة <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+
+        <!-- Page 2: Usage Instructions (Optional Page) -->
+        <div id="stepIntroDetails" class="step-section">
+            <div class="usage-guide-box">
+                <div class="usage-guide-title">
+                    <i class="fa-solid fa-sliders"></i> تعليمات الاستخدام لكل عناصر الحاسبة
+                </div>
+                <ul class="guide-list">
+                    <li><span class="guide-item-title">1. بيانات الطالب ومجموعة توحيد المسارات:</span> أدخل اسم الطالب الكامل واختر المجموعة (أ أو ب) حسب المقررات التي تدرسها في الفصلين الأول والثاني، ثم ابدأ بإدخال الدرجات.</li>
+                    <li><span class="guide-item-title">2. لوحة المؤشرات الدائرية والبطاقات الإحصائية:</span> تتحرك الحلقة الدائرية للمعدل الفصلي والتراكمي وتتلون تلقائياً (أحمر: أقل من 60%، برتقالي: 60%–69.9%، أصفر: 70%–79.9%، أخضر: 80%–89.9%، أزرق: 90% فأعلى)، وبجانبها بطاقات التقدير العام والساعات المجتازة وغير المجتازة والمتبقية من 156 ساعة.</li>
+                    <li><span class="guide-item-title">3. شريط التنقل بين الفصول وإدخال العلامات:</span> أدخل علامة كل مقرر من 0 إلى 100؛ سيظهر تقدير كل مقرر فوراً، ولن يُسمح بالانتقال من فصل قبل استكمال جميع مقرراته. عند الرجوع إلى فصل سابق توجد درجات مدخلة في الفصل الحالي سيُطلب تأكيد تصفير درجات الفصل الحالي.</li>
+                    <li><span class="guide-item-title">4. التحسين والمقررات الإضافية (الفصول 2 إلى 6):</span> يمكنك نقل مقرر ناجح (50 إلى 99.5) للتحسين وفق ضوابط الفصول (مع مراعاة شرط 24 ساعة في الفصل الأول للتحسين في الفصل الثاني واستثناء مقرري المواطنة 201 و301 وفق الضوابط)، أو إضافة مقرر إضافي / تعلم ذاتي مع إمكانية إلغاء أو حذف أي إضافة.</li>
+                    <li><span class="guide-item-title">5. الدور الثاني وقيود الساعات والترفيع:</span> في نهاية السنة الأولى (بعد ف2، بحد أقصى 12 ساعة للدور الثاني وبشرط 24 ساعة مجتازة) والسنة الثانية (بعد ف4، بحد أقصى 12 ساعة وبشرط 68 ساعة مجتازة) والسنة الثالثة (بعد ف6، بحد أقصى 20 ساعة وبشرط 132 ساعة مجتازة)، يُطرح الدور الثاني للمستوفين. كما يُشترط 36 ساعة للانتقال للسنة الثانية و80 ساعة للسنة الثالثة (وإلا يُعد الطالب جزئياً)، و156 ساعة مع خلو السجل من الرسوب لإظهار التقرير النهائي.</li>
+                    <li><span class="guide-item-title">6. نقاط القوة والضعف، اقتراح المسار، ومستكشف المقررات بالساعات:</span> قبل اختيار المسار يعرض النظام نقاط القوة والضعف والمسار المقترح اعتماداً على متوسط المواد العلمية والتجارية والأدبية مع تأكيد أن القرار يعتمد على قدراتك وميولك والدرجات مقياس لقدراتك، كما يتيح زر «استعراض مقررات المسارات التخصصية بالساعات» تصفح مقررات الفصول 3 إلى 6 وساعاتها في أي وقت.</li>
+                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول والمعدل التراكمي والرسوم البيانية وزر «إرسال التقرير عبر واتساب».</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn btn-secondary" onclick="showSection(state.name ? 'step2' : 'stepIntro')">
+                <i class="fa-solid fa-arrow-right"></i> العودة إلى الحاسبة
             </button>
         </div>
 
@@ -1274,7 +1511,7 @@
                 البدء بإدخال علامات الفصل الأول <i class="fa-solid fa-arrow-left"></i>
             </button>
             <button type="button" class="btn btn-secondary" onclick="showSection('stepIntro')">
-                <i class="fa-solid fa-arrow-right"></i> العودة إلى المقدمة
+                <i class="fa-solid fa-arrow-right"></i> العودة إلى الصفحة الأولى
             </button>
         </div>
 
@@ -1732,7 +1969,7 @@
                 { code: "محا212", name: "المحاسبة المالية2", credits: 4 },
                 { code: "ريض362", name: "الرياضيات4", credits: 2 },
                 { code: "ادر215", name: "المشروعات الصغيرة وريادة الأعمال", credits: 2 },
-                { code: "قصد236", name: "الاقتصاد الرقمي", credits: 2 },
+                { code: "قصد312", name: "الاقتصاد2", credits: 2 },
                 { code: "بنك211", name: "مقدمة في البنوك والعمليات المصرفية", credits: 4 },
                 { code: "وطن301", name: "التربية للمواطنة وحقوق الإنسان3", credits: 2 }
             ],
@@ -1908,7 +2145,6 @@
     let pendingReturnAction = null;
 
     // --- Circular GPA Color Tier Helper ---
-    // Red: < 60% | Orange: 60% - 69.9% | Yellow: 70% - 79.9% | Green: 80% - 89.9% | Blue: >= 90%
     function getGpaColorTier(pct, hasActiveCourses) {
         if (!hasActiveCourses) {
             return {
@@ -1979,7 +2215,7 @@
         }
     }
 
-    // --- Strengths, Weaknesses & Track Recommendation ---
+    // --- Strengths, Weaknesses & Track Recommendation (Based on Domain Averages) ---
     function analyzeSem1Sem2Performance() {
         const collected = [];
         ["sem1", "sem2"].forEach(sKey => {
@@ -2016,40 +2252,35 @@
             return totalC > 0 ? totalW / totalC : null;
         }
 
-        const mathAvg = domainAverage(["ريض151", "ريض152"]);
-        const physAvg = domainAverage(["فيز102"]);
-        const chemBioAvg = domainAverage(["كيم102", "حيا102"]);
+        const sciAvg = domainAverage(["ريض151", "ريض152", "فيز102", "حيا102", "كيم102"]);
         const commAvg = domainAverage(["قصد101", "أجا102"]);
-        const litAvg = domainAverage(["عرب101", "عرب102", "إنج101", "إنج102"]);
+        const litAvg = domainAverage(["عرب101", "عرب102", "إنج101", "إنج102", "وطن101", "أسر102", "دين101", "دين302"]);
 
-        const scores = {
-            chem_bio: ((chemBioAvg !== null ? chemBioAvg : 70) * 0.65) + ((mathAvg !== null ? mathAvg : 70) * 0.35),
-            phys_math: ((mathAvg !== null ? mathAvg : 70) * 0.55) + ((physAvg !== null ? physAvg : 70) * 0.45),
-            commercial: ((commAvg !== null ? commAvg : 70) * 0.6) + ((mathAvg !== null ? mathAvg : 70) * 0.4),
-            literary: ((litAvg !== null ? litAvg : 70) * 0.7) + ((commAvg !== null ? commAvg : 70) * 0.3)
-        };
+        const physAvg = domainAverage(["فيز102", "ريض151", "ريض152"]);
+        const chemBioAvg = domainAverage(["كيم102", "حيا102", "ريض151", "ريض152"]);
+
+        const sciVal = sciAvg !== null ? sciAvg : 0;
+        const commVal = commAvg !== null ? commAvg : 0;
+        const litVal = litAvg !== null ? litAvg : 0;
 
         let recommendedTrack = "chem_bio";
-        let bestScore = -1;
-        Object.keys(scores).forEach(tKey => {
-            if (scores[tKey] > bestScore) {
-                bestScore = scores[tKey];
-                recommendedTrack = tKey;
-            }
-        });
-
-        const reasons = [];
-        if (mathAvg !== null) reasons.push(`متوسط الرياضيات: <strong>${mathAvg.toFixed(1)}%</strong>`);
-        if (physAvg !== null) reasons.push(`الفيزياء1: <strong>${physAvg.toFixed(1)}%</strong>`);
-        if (chemBioAvg !== null) reasons.push(`متوسط الكيمياء والأحياء: <strong>${chemBioAvg.toFixed(1)}%</strong>`);
-        if (commAvg !== null) reasons.push(`متوسط الاقتصاد والجغرافيا: <strong>${commAvg.toFixed(1)}%</strong>`);
-        if (litAvg !== null) reasons.push(`متوسط اللغة العربية والإنجليزية: <strong>${litAvg.toFixed(1)}%</strong>`);
+        if (sciVal >= commVal && sciVal >= litVal) {
+            const pVal = physAvg !== null ? physAvg : sciVal;
+            const cbVal = chemBioAvg !== null ? chemBioAvg : sciVal;
+            recommendedTrack = pVal > cbVal ? "phys_math" : "chem_bio";
+        } else if (commVal >= sciVal && commVal >= litVal) {
+            recommendedTrack = "commercial";
+        } else {
+            recommendedTrack = "literary";
+        }
 
         return {
             strengths,
             weaknesses,
-            recommendedTrack,
-            reasonsText: reasons.join(" | ")
+            sciAvg,
+            commAvg,
+            litAvg,
+            recommendedTrack
         };
     }
 
@@ -2066,6 +2297,10 @@
         const weaknessHtml = analysis.weaknesses.length > 0
             ? analysis.weaknesses.slice(0, 5).map(w => `• <strong>${w.code} (${w.name})</strong>: ${w.grade}%`).join("<br>")
             : "لا توجد نقاط ضعف دون 65% في الفصلين الأول والثاني.";
+
+        const sciText = analysis.sciAvg !== null ? `${analysis.sciAvg.toFixed(1)}%` : "-";
+        const commText = analysis.commAvg !== null ? `${analysis.commAvg.toFixed(1)}%` : "-";
+        const litText = analysis.litAvg !== null ? `${analysis.litAvg.toFixed(1)}%` : "-";
 
         const recLabel = trackLabels[analysis.recommendedTrack];
 
@@ -2085,7 +2320,23 @@
             </div>
             <div class="recommendation-box">
                 <div><i class="fa-solid fa-compass"></i> <strong>المسار التخصصي المقترح لك:</strong> <span style="font-weight: 900; color: #1d4ed8;">${recLabel}</span></div>
-                <div style="font-size: 0.8rem; margin-top: 4px;">${analysis.reasonsText}</div>
+                <div class="domain-averages-strip" style="margin-top: 8px;">
+                    <div class="domain-avg-pill">
+                        <span>متوسط المواد العلمية (الرياضيات والعلوم)</span>
+                        <strong>${sciText}</strong>
+                    </div>
+                    <div class="domain-avg-pill">
+                        <span>متوسط المواد التجارية</span>
+                        <strong>${commText}</strong>
+                    </div>
+                    <div class="domain-avg-pill">
+                        <span>متوسط المواد الأدبية</span>
+                        <strong>${litText}</strong>
+                    </div>
+                </div>
+                <div class="guidance-principle-note">
+                    <i class="fa-solid fa-lightbulb"></i> تنويه إرشادي: اختيار المسار التخصصي يعتمد بالدرجة الأولى على <strong>قدرات وميول الطالب</strong>، والدرجات ما هي إلا <strong>مقياس لقدرات الطالب</strong> الحالية، لذا يُنصح بمواءمة متوسطات المجالات مع رغبتك وميولك الحقيقية واستشارة المرشد الأكاديمي.
+                </div>
                 <button type="button" class="apply-rec-btn" onclick="applyRecommendedTrack('${analysis.recommendedTrack}')">
                     <i class="fa-solid fa-wand-magic-sparkles"></i> اختيار المسار المقترح (${recLabel})
                 </button>
