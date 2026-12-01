@@ -921,6 +921,43 @@
             line-height: 1.65;
         }
 
+        .resit-gpa-card {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1.5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .resit-gpa-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #78350f;
+        }
+
+        .resit-gpa-badge {
+            background: #d97706;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        .resit-gpa-sub {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #92400e;
+        }
+
         .resit-cap-tracker {
             background: #f0f9ff;
             border: 1.5px solid #7dd3fc;
@@ -1419,13 +1456,13 @@
                     <li><span class="guide-item-title">2. لوحة المؤشرات الدائرية والبطاقات الإحصائية:</span> تتحرك الحلقة الدائرية للمعدل الفصلي والتراكمي وتتلون تلقائياً (أحمر: أقل من 60%، برتقالي: 60%–69.9%، أصفر: 70%–79.9%، أخضر: 80%–89.9%، أزرق: 90% فأعلى)، وبجانبها بطاقات التقدير العام والساعات المجتازة وغير المجتازة والمتبقية من 156 ساعة.</li>
                     <li><span class="guide-item-title">3. شريط التنقل بين الفصول وإدخال العلامات:</span> أدخل علامة كل مقرر من 0 إلى 100؛ سيظهر تقدير كل مقرر فوراً، ولن يُسمح بالانتقال من فصل قبل استكمال جميع مقرراته. عند الرجوع إلى فصل سابق توجد درجات مدخلة في الفصل الحالي سيُطلب تأكيد تصفير درجات الفصل الحالي.</li>
                     <li><span class="guide-item-title">4. التحسين والمقررات الإضافية (الفصول 2 إلى 6):</span> يمكنك نقل مقرر ناجح (50 إلى 99.5) للتحسين وفق ضوابط الفصول (مع مراعاة شرط 24 ساعة في الفصل الأول للتحسين في الفصل الثاني واستثناء مقرري المواطنة 201 و301 وفق الضوابط)، أو إضافة مقرر إضافي / تعلم ذاتي مع إمكانية إلغاء أو حذف أي إضافة.</li>
-                    <li><span class="guide-item-title">5. الدور الثاني وقيود الساعات والترفيع:</span> في نهاية السنة الأولى (بعد ف2، بحد أقصى 12 ساعة للدور الثاني وبشرط 24 ساعة مجتازة) والسنة الثانية (بعد ف4، بحد أقصى 12 ساعة وبشرط 68 ساعة مجتازة) والسنة الثالثة (بعد ف6، بحد أقصى 20 ساعة وبشرط 132 ساعة مجتازة)، يُطرح الدور الثاني للمستوفين. كما يُشترط 36 ساعة للانتقال للسنة الثانية و80 ساعة للسنة الثالثة (وإلا يُعد الطالب جزئياً)، و156 ساعة مع خلو السجل من الرسوب لإظهار التقرير النهائي.</li>
+                    <li><span class="guide-item-title">5. الدور الثاني وقيود الساعات والترفيع:</span> في نهاية السنة الأولى (بعد ف2، بحد أقصى 12 ساعة للدور الثاني وبشرط 24 ساعة مجتازة) والسنة الثانية (بعد ف4، بحد أقصى 12 ساعة وبشرط 68 ساعة مجتازة) والسنة الثالثة (بعد ف6، بحد أقصى 20 ساعة وبشرط 132 ساعة مجتازة)، يُطرح الدور الثاني للمستوفين مع حساب معدل فصلي للدور الثاني بعد كل سنة دراسية. كما يُشترط 36 ساعة للانتقال للسنة الثانية و80 ساعة للسنة الثالثة (وإلا يُعد الطالب جزئياً)، و156 ساعة مع خلو السجل من الرسوب لإظهار التقرير النهائي.</li>
                     <li><span class="guide-item-title">6. نقاط القوة والضعف، اقتراح المسار، ومستكشف المقررات بالساعات:</span> قبل اختيار المسار يعرض النظام نقاط القوة والضعف والمسار المقترح اعتماداً على متوسط المواد العلمية والتجارية والأدبية مع تأكيد أن القرار يعتمد على قدراتك وميولك والدرجات مقياس لقدراتك، كما يتيح زر «استعراض مقررات المسارات التخصصية بالساعات» تصفح مقررات الفصول 3 إلى 6 وساعاتها في أي وقت.</li>
-                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول والمعدل التراكمي والرسوم البيانية وزر «إرسال التقرير عبر واتساب».</li>
+                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول ومعدل الدور الثاني والمعدل التراكمي والرسوم البيانية وزر «إرسال التقرير عبر واتساب».</li>
                 </ul>
             </div>
 
-            <button type="button" class="btn btn-secondary" onclick="showSection(state.name ? 'step2' : 'stepIntro')">
+            <button type="button" class="btn btn-secondary" onclick="showSection(state.name ? 'step2' : 'step1')">
                 <i class="fa-solid fa-arrow-right"></i> العودة إلى الحاسبة
             </button>
         </div>
@@ -1510,6 +1547,9 @@
             <button type="button" class="btn" onclick="startUnifiedSemesters()">
                 البدء بإدخال علامات الفصل الأول <i class="fa-solid fa-arrow-left"></i>
             </button>
+            <button type="button" class="btn btn-outline-info" style="margin-top: 10px;" onclick="showSection('stepIntroDetails')">
+                <i class="fa-solid fa-circle-info"></i> تعليمات الاستخدام لكل عناصر الحاسبة (اختياري)
+            </button>
             <button type="button" class="btn btn-secondary" onclick="showSection('stepIntro')">
                 <i class="fa-solid fa-arrow-right"></i> العودة إلى الصفحة الأولى
             </button>
@@ -1564,6 +1604,16 @@
                 <div class="resit-banner" id="resitBannerDesc">
                     <i class="fa-solid fa-circle-info"></i>
                     يُطرح الدور الثاني مع نهاية كل سنة دراسية لمن عليه رسوب واستوفى شرط الساعات المعتمدة؛ يمكنك تحديد المقررات التي ترغب في تقديمها في هذا الدور الثاني وإدخال درجتها الجديدة، أو ترك أي مقرر غير محدد لتقديمه في السنوات الأخرى.
+                </div>
+
+                <!-- Resit Semester GPA Card -->
+                <div class="resit-gpa-card" id="resitGpaCard">
+                    <div class="resit-gpa-main">
+                        <i class="fa-solid fa-percent"></i>
+                        <span>المعدل الفصلي للدور الثاني:</span>
+                        <span class="resit-gpa-badge" id="resitSemPctVal">0.0%</span>
+                    </div>
+                    <div class="resit-gpa-sub" id="resitSemRatingVal">التقدير: - | الساعات المقدمة: 0 ساعة</div>
                 </div>
 
                 <div class="resit-cap-tracker" id="resitCapTracker"></div>
@@ -1969,7 +2019,7 @@
                 { code: "محا212", name: "المحاسبة المالية2", credits: 4 },
                 { code: "ريض362", name: "الرياضيات4", credits: 2 },
                 { code: "ادر215", name: "المشروعات الصغيرة وريادة الأعمال", credits: 2 },
-                { code: "قصد312", name: "الاقتصاد2", credits: 2 },
+                { code: "قصد236", name: "الأقتصاد الرقمي", credits: 2 },
                 { code: "بنك211", name: "مقدمة في البنوك والعمليات المصرفية", credits: 4 },
                 { code: "وطن301", name: "التربية للمواطنة وحقوق الإنسان3", credits: 2 }
             ],
@@ -2133,6 +2183,7 @@
         extraCourses: [],
         resitSelections: {},
         resitGrades: {},
+        resitAttemptYear: {},
         resitContext: null
     };
 
@@ -2749,6 +2800,64 @@
         return total;
     }
 
+    // --- Compute Resit Semester GPA ---
+    function computeResitSessionMetrics(yearSemKey) {
+        let weightedSum = 0;
+        let totalCredits = 0;
+        let passedCredits = 0;
+        let failedCredits = 0;
+        let count = 0;
+
+        semOrder.forEach((sKey, idx) => {
+            if (idx >= 2 && !state.trackSelected) return;
+            const courses = getEffectiveSemesterCourses(sKey);
+            courses.forEach(c => {
+                if (c.isMovedOut) return;
+                const key = `${sKey}_${c.code}`;
+                const attemptYear = state.resitAttemptYear[key];
+                const isSelectedNow = state.resitContext && state.resitContext.afterSem === yearSemKey && state.resitSelections[key];
+                const belongsToThisYear = attemptYear === yearSemKey || isSelectedNow;
+
+                if (belongsToThisYear && state.resitSelections[key]) {
+                    const g = state.resitGrades[key];
+                    if (g !== undefined && !isNaN(g)) {
+                        totalCredits += c.credits;
+                        weightedSum += g * c.credits;
+                        count += 1;
+                        if (g >= 50) {
+                            passedCredits += c.credits;
+                        } else {
+                            failedCredits += c.credits;
+                        }
+                    }
+                }
+            });
+        });
+
+        const pct = totalCredits > 0 ? (weightedSum / totalCredits) : 0;
+        return {
+            pct,
+            pctFormatted: pct.toFixed(1),
+            totalCredits,
+            passedCredits,
+            failedCredits,
+            count,
+            rating: totalCredits > 0 ? getRatingInfo(pct).short : "-"
+        };
+    }
+
+    function updateResitGpaCard(afterSemKey) {
+        const m = computeResitSessionMetrics(afterSemKey);
+        const pctEl = document.getElementById('resitSemPctVal');
+        const subEl = document.getElementById('resitSemRatingVal');
+        if (pctEl) {
+            pctEl.textContent = `${m.pctFormatted}%`;
+        }
+        if (subEl) {
+            subEl.textContent = `التقدير: ${m.rating} | الساعات المرصودة: ${m.totalCredits} ساعة (مجتازة: ${m.passedCredits} | غير مجتازة: ${m.failedCredits})`;
+        }
+    }
+
     function updateResitCapUI(afterSemKey) {
         const rule = resitEligibilityRules[afterSemKey];
         if (!rule) return;
@@ -2772,6 +2881,7 @@
                 warnEl.style.display = "none";
             }
         }
+        updateResitGpaCard(afterSemKey);
     }
 
     function maybeProceedWithEndOfYearResit(afterSemKey, nextAction, backAction) {
@@ -2799,6 +2909,7 @@
                 } else {
                     state.resitSelections[key] = false;
                     delete state.resitGrades[key];
+                    delete state.resitAttemptYear[key];
                 }
             }
         });
@@ -2868,7 +2979,7 @@
                     <input type="number" id="resit_inp_${key}" class="grade-input" inputmode="decimal" min="0" max="100" step="0.5"
                            value="${resitVal}" placeholder="0-100" ${isChecked ? "" : "disabled"}
                            onkeydown="blockNegativeKey(event)"
-                           oninput="handleResitGradeInput('${item.semKey}', '${item.code}', this)">
+                           oninput="handleResitGradeInput('${afterSemKey}', '${item.semKey}', '${item.code}', this)">
                     <div id="resit_err_${key}" class="error-msg">يجب أن لا تتجاوز العلامة 100</div>
                 </td>
             `;
@@ -2908,6 +3019,12 @@
 
         const checked = checkboxEl.checked;
         state.resitSelections[key] = checked;
+        if (checked) {
+            state.resitAttemptYear[key] = afterSemKey;
+        } else {
+            delete state.resitAttemptYear[key];
+        }
+
         const inp = document.getElementById(`resit_inp_${key}`);
         if (inp) {
             inp.disabled = !checked;
@@ -2922,7 +3039,7 @@
         updateDashboard();
     }
 
-    function handleResitGradeInput(semKey, code, inputEl) {
+    function handleResitGradeInput(afterSemKey, semKey, code, inputEl) {
         const key = `${semKey}_${code}`;
         const errEl = document.getElementById(`resit_err_${key}`);
         let raw = inputEl.value;
@@ -2935,6 +3052,7 @@
         if (raw === "") {
             errEl.style.display = "none";
             delete state.resitGrades[key];
+            updateResitGpaCard(afterSemKey);
             updateDashboard();
             return;
         }
@@ -2953,6 +3071,8 @@
         }
 
         state.resitGrades[key] = num;
+        state.resitAttemptYear[key] = afterSemKey;
+        updateResitGpaCard(afterSemKey);
         updateDashboard();
     }
 
@@ -2978,6 +3098,7 @@
                         if (inp) inp.focus();
                         return;
                     }
+                    state.resitAttemptYear[key] = afterSemKey;
                 }
             }
             const nextFn = state.resitContext.nextAction;
@@ -3373,6 +3494,7 @@
             delete state.grades[semKey][code];
             delete state.resitGrades[`${semKey}_${code}`];
             delete state.resitSelections[`${semKey}_${code}`];
+            delete state.resitAttemptYear[`${semKey}_${code}`];
             badgeEl.innerHTML = getRatingBadgeHtml("");
             updateDashboard();
             return;
@@ -3502,6 +3624,7 @@
         delete state.grades[chosen.fromSem][chosen.code];
         delete state.resitGrades[`${chosen.fromSem}_${chosen.code}`];
         delete state.resitSelections[`${chosen.fromSem}_${chosen.code}`];
+        delete state.resitAttemptYear[`${chosen.fromSem}_${chosen.code}`];
 
         state.improvements.push({
             fromSem: chosen.fromSem,
@@ -3816,6 +3939,20 @@
                     </div>
                 `;
             }
+
+            if (resitEligibilityRules[sKey]) {
+                const resitM = computeResitSessionMetrics(sKey);
+                if (resitM.totalCredits > 0) {
+                    const rule = resitEligibilityRules[sKey];
+                    html += `
+                        <div style="margin-bottom: 6px; background: #fffbeb; border-right: 3px solid #f59e0b; padding: 5px 10px; border-radius: 6px;">
+                            <strong>المعدل الفصلي للدور الثاني (${rule.yearLabel}):</strong>
+                            <span style="color: #b45309; font-weight: 900;">${resitM.pctFormatted}%</span> (${resitM.rating})
+                            | الساعات المقدمة: ${resitM.totalCredits} ساعة (مجتازة: ${resitM.passedCredits} | غير مجتازة: ${resitM.failedCredits})
+                        </div>
+                    `;
+                }
+            }
         });
 
         html += `
@@ -3847,6 +3984,16 @@
                 text += `• المعدل الفصلي: ${m.pctFormatted}% (${m.rating})\n`;
                 text += `• الساعات المجتازة: ${m.passedCredits} | غير المجتازة: ${m.failedCredits}\n\n`;
             }
+
+            if (resitEligibilityRules[sKey]) {
+                const resitM = computeResitSessionMetrics(sKey);
+                if (resitM.totalCredits > 0) {
+                    const rule = resitEligibilityRules[sKey];
+                    text += `🔄 *الدور الثاني (${rule.yearLabel})*:\n`;
+                    text += `• المعدل الفصلي للدور الثاني: ${resitM.pctFormatted}% (${resitM.rating})\n`;
+                    text += `• الساعات المقدمة: ${resitM.totalCredits} | مجتازة: ${resitM.passedCredits} | غير مجتازة: ${resitM.failedCredits}\n\n`;
+                }
+            }
         });
 
         text += `⭐ *المعدل التراكمي النهائي: ${cumM.cumPctFormatted}% (${cumM.rating})*\n`;
@@ -3872,6 +4019,7 @@
             extraCourses: [],
             resitSelections: {},
             resitGrades: {},
+            resitAttemptYear: {},
             resitContext: null
         };
         document.getElementById('studentName').value = "";
