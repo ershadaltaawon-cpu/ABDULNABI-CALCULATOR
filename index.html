@@ -1,20 +1,2557 @@
-// --- User Counter Logic (Counts every usage across all devices) ---
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاسبة التعاون للمعدل الفصلي والتراكمي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1b4332;
+            --secondary: #2d6a4f;
+            --accent: #52b788;
+            --text-dark: #1f2937;
+            --text-muted: #6b7280;
+            --danger: #dc2626;
+            --warning: #eab308;
+            --success: #16a34a;
+            --radius: 16px;
+            --shadow: 0 12px 30px rgba(27, 67, 50, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #e6f4ec 0%, #f1f7f9 55%, #e8eff5 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 840px;
+            background: #ffffff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid rgba(45, 106, 79, 0.16);
+            margin-bottom: 16px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #143628 0%, #1b4332 50%, #2d6a4f 100%);
+            color: #ffffff;
+            padding: 22px 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .school-logo {
+            width: 64px;
+            height: 64px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.65rem;
+            border: 3px solid #80ed99;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        header h1 {
+            font-size: 1.38rem;
+            font-weight: 900;
+            line-height: 1.35;
+        }
+
+        header p {
+            font-size: 0.86rem;
+            opacity: 0.92;
+        }
+
+        .users-counter-pill {
+            margin-top: 4px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #d8f3dc;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .content {
+            padding: 18px;
+        }
+
+        .step-section {
+            display: none;
+        }
+
+        .step-section.active {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Top Optional Guide Bar in Page 1 */
+        .top-optional-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, #f0f9ff 0%, #f0fdf4 100%);
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+
+        .top-optional-label {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #0c4a6e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .top-optional-btn {
+            background: #ffffff;
+            color: #0369a1;
+            border: 1.5px solid #0284c7;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .top-optional-btn:hover {
+            background: #0284c7;
+            color: #ffffff;
+        }
+
+        /* Enhanced Page 1 Styling */
+        .intro-box {
+            background: linear-gradient(180deg, #f7fcf9 0%, #f8fafc 100%);
+            border: 1.5px solid #c7ebd5;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            line-height: 1.8;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .intro-spotlight {
+            background: linear-gradient(135deg, #143628 0%, #1b4332 55%, #2d6a4f 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(27, 67, 50, 0.16);
+        }
+
+        .intro-spotlight-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.02rem;
+            font-weight: 900;
+            color: #80ed99;
+            margin-bottom: 6px;
+        }
+
+        .intro-spotlight p {
+            font-size: 0.89rem;
+            color: #f0fdf4;
+            line-height: 1.8;
+        }
+
+        .goals-showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .goal-tile {
+            background: #ffffff;
+            border: 1px solid #d8f3dc;
+            border-right: 4px solid var(--accent);
+            border-radius: 12px;
+            padding: 11px 12px;
+            box-shadow: 0 3px 10px rgba(27, 67, 50, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .goal-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(27, 67, 50, 0.08);
+        }
+
+        .goal-tile-title {
+            font-size: 0.86rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .goal-tile-desc {
+            font-size: 0.8rem;
+            color: #475569;
+            line-height: 1.65;
+        }
+
+        .usage-guide-box {
+            background: #f8fafc;
+            border: 1.5px solid #bae6fd;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+            line-height: 1.75;
+        }
+
+        .intro-block {
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .intro-block:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .intro-block-title {
+            color: var(--primary);
+            font-size: 0.98rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .intro-block-title.centered-title {
+            justify-content: center;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .usage-guide-title {
+            color: #0369a1;
+            font-size: 1rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .guide-list {
+            list-style: none;
+            display: grid;
+            gap: 7px;
+            margin-top: 6px;
+        }
+
+        .guide-list li {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.85rem;
+            color: #334155;
+            line-height: 1.65;
+        }
+
+        .guide-item-title {
+            color: #0369a1;
+            font-weight: 900;
+        }
+
+        .credits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .credit-card {
+            background: #ffffff;
+            border: 1px solid #dcfce7;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(27, 67, 50, 0.04);
+        }
+
+        .credit-role {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--secondary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .credit-names {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.75;
+            text-align: center;
+        }
+
+        .thanks-centered-card {
+            max-width: 660px;
+            margin: 12px auto 0;
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid #dcfce7;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 3px 10px rgba(27, 67, 50, 0.04);
+        }
+
+        .nowrap-line {
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        @media (max-width: 560px) {
+            .nowrap-line {
+                white-space: normal;
+            }
+            .goals-showcase-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .group-clarification-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: #14532d;
+            line-height: 1.75;
+        }
+
+        /* Attractive Circular GPA Dashboard */
+        .dashboard-shell {
+            background: linear-gradient(145deg, #102a1f 0%, #1b4332 60%, #23533e 100%);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 16px;
+            color: #ffffff;
+            box-shadow: 0 8px 22px rgba(16, 42, 31, 0.22);
+        }
+
+        .circles-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .circular-gpa-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 14px;
+            padding: 12px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            backdrop-filter: blur(4px);
+        }
+
+        .gpa-ring {
+            --pct: 0;
+            --ring-color: #94a3b8;
+            --track-bg: rgba(255, 255, 255, 0.14);
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            background: conic-gradient(var(--ring-color) calc(var(--pct) * 1%), var(--track-bg) 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.35s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .gpa-ring-inner {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #122e22;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .gpa-ring-val {
+            font-size: 0.94rem;
+            font-weight: 900;
+            line-height: 1.15;
+        }
+
+        .gpa-ring-status {
+            font-size: 0.65rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .gpa-ring-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            text-align: right;
+        }
+
+        .gpa-ring-title {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .gpa-ring-sub {
+            font-size: 0.74rem;
+            color: #d1fae5;
+            font-weight: 700;
+        }
+
+        .tier-pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            width: fit-content;
+            margin-top: 2px;
+        }
+
+        .tier-blue {
+            background: rgba(59, 130, 246, 0.24);
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.5);
+        }
+
+        .tier-green {
+            background: rgba(34, 197, 94, 0.22);
+            color: #86efac;
+            border: 1px solid rgba(74, 222, 128, 0.45);
+        }
+
+        .tier-yellow {
+            background: rgba(250, 204, 21, 0.22);
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+        }
+
+        .tier-orange {
+            background: rgba(249, 115, 22, 0.24);
+            color: #fdba74;
+            border: 1px solid rgba(251, 146, 60, 0.5);
+        }
+
+        .tier-red {
+            background: rgba(239, 68, 68, 0.24);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.5);
+        }
+
+        .tier-neutral {
+            background: rgba(148, 163, 184, 0.2);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .dash-card {
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 8px 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .dash-card .label {
+            font-size: 0.7rem;
+            opacity: 0.9;
+            margin-bottom: 2px;
+        }
+
+        .dash-card .value {
+            font-size: 0.98rem;
+            font-weight: 900;
+            color: #80ed99;
+        }
+
+        .dash-card .sub-value {
+            font-size: 0.68rem;
+            color: #e2e8f0;
+            margin-top: 2px;
+            font-weight: 700;
+        }
+
+        /* Diagnostic & Recommendation Panel */
+        .diagnostic-card {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .diagnostic-title {
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .sw-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .strength-box {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            color: #14532d;
+            line-height: 1.7;
+        }
+
+        .weakness-box {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.84rem;
+            color: #991b1b;
+            line-height: 1.7;
+        }
+
+        .domain-averages-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .domain-avg-pill {
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-radius: 9px;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .domain-avg-pill strong {
+            display: block;
+            color: #1e3a8a;
+            font-size: 0.92rem;
+            margin-top: 2px;
+        }
+
+        .recommendation-box {
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.86rem;
+            color: #1e3a8a;
+            line-height: 1.75;
+        }
+
+        .guidance-principle-note {
+            margin-top: 8px;
+            padding: 8px 10px;
+            background: #ffffff;
+            border-right: 3px solid #1d4ed8;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #1e293b;
+            font-weight: 700;
+            line-height: 1.65;
+        }
+
+        .apply-rec-btn {
+            margin-top: 8px;
+            background: #1d4ed8;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Track Courses Explorer Panel */
+        .track-explorer-box {
+            background: #f8fafc;
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            margin-bottom: 14px;
+        }
+
+        .track-explorer-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .track-explorer-title {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #0369a1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .track-sem-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .track-sem-tab {
+            padding: 5px 11px;
+            border-radius: 16px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-dark);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .track-sem-tab.active {
+            background: #0369a1;
+            color: #ffffff;
+            border-color: #0369a1;
+        }
+
+        .track-summary-strip {
+            background: #e0f2fe;
+            color: #0c4a6e;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .sem-nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+        }
+
+        .sem-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .sem-pill {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-dark);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sem-pill.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .sem-pill:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            background: #ffffff;
+            color: var(--text-dark);
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(82, 183, 136, 0.18);
+        }
+
+        input.input-missing {
+            border-color: var(--danger) !important;
+            background-color: #fef2f2 !important;
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15) !important;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: #ffffff;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(45, 106, 79, 0.2);
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            box-shadow: none;
+        }
+
+        .btn-outline-info {
+            background: #ffffff;
+            color: #0369a1;
+            border: 1.5px solid #0284c7;
+            box-shadow: none;
+            margin-top: 0;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #b91c1c, #dc2626);
+            box-shadow: 0 4px 12px rgba(185, 28, 28, 0.22);
+        }
+
+        .btn-improve {
+            background: linear-gradient(135deg, #0369a1, #0284c7);
+            box-shadow: 0 4px 12px rgba(3, 105, 161, 0.2);
+            margin-top: 0;
+        }
+
+        .btn-extra {
+            background: linear-gradient(135deg, #0f766e, #14b8a6);
+            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.2);
+            margin-top: 0;
+        }
+
+        .btn-resit {
+            background: linear-gradient(135deg, #b45309, #d97706);
+            box-shadow: 0 4px 12px rgba(180, 83, 9, 0.22);
+        }
+
+        .btn-whatsapp {
+            background: #25d366;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+        }
+
+        .action-btns-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sem2-rule-note {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .partial-status-box {
+            background: #fef2f2;
+            border: 1.5px solid #f87171;
+            color: #991b1b;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            line-height: 1.75;
+            display: none;
+        }
+
+        .action-box {
+            background: #f0f9ff;
+            border: 1.5px solid #bae6fd;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            display: none;
+        }
+
+        .action-box.open {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .resit-banner {
+            background: #fffbeb;
+            border: 1.5px solid #f59e0b;
+            color: #92400e;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            line-height: 1.65;
+        }
+
+        .resit-gpa-card {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 1.5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .resit-gpa-main {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #78350f;
+        }
+
+        .resit-gpa-badge {
+            background: #d97706;
+            color: #ffffff;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 900;
+        }
+
+        .resit-gpa-sub {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #92400e;
+        }
+
+        .resit-cap-tracker {
+            background: #f0f9ff;
+            border: 1.5px solid #7dd3fc;
+            color: #0369a1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .resit-cap-warning {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            color: var(--danger);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: none;
+        }
+
+        .resit-ineligible-banner {
+            background: #fef2f2;
+            border: 1.5px solid #f87171;
+            color: #991b1b;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.8;
+        }
+
+        .resit-check {
+            width: 18px;
+            height: 18px;
+            accent-color: #d97706;
+            cursor: pointer;
+        }
+
+        .validation-banner {
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            color: var(--danger);
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 14px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            background: #ffffff;
+            font-size: 0.86rem;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f1f8f5;
+            color: var(--primary);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        tr.row-moved {
+            background-color: #fffbeb;
+            opacity: 0.85;
+        }
+
+        tr.row-improved {
+            background-color: #f0f9ff;
+        }
+
+        .grade-input {
+            width: 78px !important;
+            padding: 7px 6px !important;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.95rem !important;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-empty { background: #f1f5f9; color: #64748b; }
+        .badge-excellent { background: #dcfce7; color: #166534; }
+        .badge-vgood { background: #d1fae5; color: #065f46; }
+        .badge-good { background: #e0f2fe; color: #075985; }
+        .badge-avg { background: #fef3c7; color: #92400e; }
+        .badge-pass { background: #ffedd5; color: #9a3412; }
+        .badge-fail { background: #fee2e2; color: #991b1b; }
+        .badge-moved { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .badge-imp-tag { background: #0284c7; color: #ffffff; font-size: 0.65rem; margin-right: 4px; }
+        .badge-extra-tag { background: #0f766e; color: #ffffff; font-size: 0.65rem; margin-right: 4px; }
+        .badge-resit-tag { background: #d97706; color: #ffffff; font-size: 0.65rem; margin-right: 4px; }
+
+        .small-action-btn {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+            border-radius: 6px;
+            padding: 3px 7px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-top: 3px;
+            display: none;
+        }
+
+        .summary-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            line-height: 1.8;
+            font-size: 0.9rem;
+        }
+
+        .chart-card {
+            background: #ffffff;
+            border: 1.5px solid #d1fae5;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .chart-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .chart-title {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-box {
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
+            background: linear-gradient(135deg, #2d6a4f, #52b788);
+            display: inline-block;
+        }
+
+        .legend-line {
+            width: 16px;
+            height: 3px;
+            border-radius: 2px;
+            background: #0369a1;
+            display: inline-block;
+        }
+
+        .chart-canvas-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        canvas#gpaChart {
+            width: 100%;
+            max-width: 740px;
+            height: 300px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.84rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-top: 14px;
+            padding: 12px 10px;
+            background: #e8f4f8;
+            border-radius: 8px;
+            line-height: 1.7;
+        }
+
+        .footer-author {
+            font-weight: 900;
+            color: #1b4332;
+            margin-bottom: 2px;
+        }
+
+        .footer-wishes {
+            font-weight: 700;
+            color: var(--secondary);
+            font-size: 0.82rem;
+        }
+
+        /* Custom Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 16px;
+            padding: 22px 18px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+            text-align: center;
+            border-top: 5px solid #f59e0b;
+        }
+
+        .modal-card.danger-top {
+            border-top-color: #dc2626;
+        }
+
+        .modal-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #fef3c7;
+            color: #d97706;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+
+        .modal-card.danger-top .modal-icon {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .modal-desc {
+            font-size: 0.9rem;
+            color: #4b5563;
+            line-height: 1.7;
+            margin-bottom: 18px;
+            text-align: right;
+        }
+
+        .failed-courses-list {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-top: 8px;
+            list-style: none;
+            font-size: 0.85rem;
+            color: #991b1b;
+            font-weight: 700;
+        }
+
+        .failed-courses-list li {
+            margin-bottom: 4px;
+        }
+
+        .failed-courses-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-actions .btn {
+            margin-top: 0;
+            font-size: 0.88rem;
+            padding: 11px 10px;
+        }
+
+        @media (max-width: 680px) {
+            .circles-row {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .domain-averages-strip {
+                grid-template-columns: 1fr;
+            }
+            .action-btns-row {
+                grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 1.15rem;
+            }
+            .grade-input {
+                width: 68px !important;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .modal-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="school-logo">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+            <h1>حاسبة التعاون للمعدل الفصلي والتراكمي</h1>
+            <p>مدرسة التعاون الثانوية للبنين - مملكة البحرين</p>
+        </div>
+        <div class="users-counter-pill" id="usersCounterBadge">
+            <i class="fa-solid fa-users"></i>
+            <span>عدد مستخدمي الحاسبة:</span>
+            <strong id="usersCountValue">...</strong>
+        </div>
+    </header>
+
+    <div class="content">
+        <!-- Page 1: Attractive Intro, Goals, General Supervision, Follow-up, Assistant Principals & Special Thanks -->
+        <div id="stepIntro" class="step-section active">
+            <div class="top-optional-bar">
+                <span class="top-optional-label">
+                    <i class="fa-solid fa-book-reader"></i> دليل الاستخدام متاح كخيار إضافي:
+                </span>
+                <button type="button" class="top-optional-btn" onclick="showSection('stepIntroDetails')">
+                    <i class="fa-solid fa-sliders"></i> تعليمات الاستخدام لكل عناصر الحاسبة
+                </button>
+            </div>
+
+            <div class="intro-box">
+                <div class="intro-spotlight">
+                    <div class="intro-spotlight-head">
+                        <i class="fa-solid fa-sparkles"></i> مقدمة حاسبة التعاون
+                    </div>
+                    <p>
+                        أداة إلكترونية تفاعلية متكاملة لطلبة مدرسة التعاون الثانوية للبنين تمنحك متابعة دقيقة وفورية لمعدلك الفصلي والتراكمي وساعاتك المعتمدة عبر الفصول الستة، مع مؤشرات دائرية متدرجة الألوان، ومحاكاة التحسين والدور الثاني، واستكشاف مقررات المسارات التخصصية بالساعات، وتحليل نقاط القوة والضعف، وإصدار التقرير النهائي.
+                    </p>
+                </div>
+
+                <div class="intro-block">
+                    <div class="intro-block-title">
+                        <i class="fa-solid fa-bullseye"></i> أهداف الحاسبة
+                    </div>
+                    <div class="goals-showcase-grid">
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-circle-notch"></i> متابعة المعدل والساعات</div>
+                            <div class="goal-tile-desc">عرض المعدلين الفصلي والتراكمي بحلقات دائرية ملونة ومتابعة الساعات المجتازة وغير المجتازة والمتبقية من 156 ساعة.</div>
+                        </div>
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-compass"></i> دعم اختيار المسار</div>
+                            <div class="goal-tile-desc">استعراض مقررات المسارات بالساعات وتحليل نقاط القوة والضعف لاقتراح المسار الملائم لقدراتك وميولك.</div>
+                        </div>
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-sliders"></i> ضوابط التحسين والدور الثاني</div>
+                            <div class="goal-tile-desc">تطبيق ضوابط التحسين والمقررات الإضافية والدور الثاني وقيود الساعات والترفيع بدقة ووضوح.</div>
+                        </div>
+                        <div class="goal-tile">
+                            <div class="goal-tile-title"><i class="fa-solid fa-chart-line"></i> التقرير النهائي والرسوم</div>
+                            <div class="goal-tile-desc">إصدار تقرير شامل برسم بياني تفاعلي ومشاركته بسهولة مع ولي الأمر والمرشد الأكاديمي عبر واتساب.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="intro-block">
+                    <div class="intro-block-title centered-title">
+                        <i class="fa-solid fa-award"></i> الإشراف العام والمتابعة والمديرون المساعدون والشكر الخاص
+                    </div>
+                    <div class="credits-grid">
+                        <div class="credit-card">
+                            <div class="credit-role"><i class="fa-solid fa-user-tie"></i> الإشراف العام</div>
+                            <div class="credit-names">
+                                أ. محمود عبدالحسين الإسكافي - مدير المدرسة
+                            </div>
+                        </div>
+                        <div class="credit-card">
+                            <div class="credit-role"><i class="fa-solid fa-user-check"></i> المتابعة</div>
+                            <div class="credit-names">
+                                أ. عادل أحمد جاسم — رئيس مكتب الإرشاد الأكاديمي والمهني
+                            </div>
+                        </div>
+                        <div class="credit-card">
+                            <div class="credit-role"><i class="fa-solid fa-users-gear"></i> المديرون المساعدون</div>
+                            <div class="credit-names">
+                                أ. عادل أحمد جاسم<br>
+                                أ. وليد جاسم القلاف<br>
+                                أ. هاشم عبدالحميد الكوهجي
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="thanks-centered-card">
+                        <div class="credit-role"><i class="fa-solid fa-hands-helping"></i> شكر خاص</div>
+                        <div class="credit-names">
+                            <span class="nowrap-line">أعضاء مكتب الإرشاد الأكاديمي والمهني: أ. محمد خليل ابراهيم و أ. السيد مجيد باقر عبدالله</span><br>
+                            قسم التسجيل: أ. محمد صالح محمد<br>
+                            اختصاصي تكنولوجيا تعليم: أ. كاظم محمد مطر<br>
+                            فني مختبر الحاسوب: أ. علي احمد الزيمور
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn" onclick="openCalculatorFromIntro()">
+                الدخول إلى الحاسبة <i class="fa-solid fa-arrow-left"></i>
+            </button>
+        </div>
+
+        <!-- Page 2: Usage Instructions (Optional Page) -->
+        <div id="stepIntroDetails" class="step-section">
+            <div class="usage-guide-box">
+                <div class="usage-guide-title">
+                    <i class="fa-solid fa-sliders"></i> تعليمات الاستخدام لكل عناصر الحاسبة
+                </div>
+                <ul class="guide-list">
+                    <li><span class="guide-item-title">1. بيانات الطالب ومجموعة توحيد المسارات:</span> أدخل اسم الطالب الكامل واختر المجموعة (أ أو ب) حسب المقررات التي تدرسها في الفصلين الأول والثاني، ثم ابدأ بإدخال الدرجات.</li>
+                    <li><span class="guide-item-title">2. لوحة المؤشرات الدائرية والبطاقات الإحصائية:</span> تتحرك الحلقة الدائرية للمعدل الفصلي والتراكمي وتتلون تلقائياً (أحمر: أقل من 60%، برتقالي: 60%–69.9%، أصفر: 70%–79.9%، أخضر: 80%–89.9%، أزرق: 90% فأعلى)، وبجانبها بطاقات التقدير العام والساعات المجتازة وغير المجتازة والمتبقية من 156 ساعة.</li>
+                    <li><span class="guide-item-title">3. شريط التنقل بين الفصول وإدخال العلامات:</span> أدخل علامة كل مقرر من 0 إلى 100؛ سيظهر تقدير كل مقرر فوراً، ولن يُسمح بالانتقال من فصل قبل استكمال جميع مقرراته. عند الرجوع إلى فصل سابق توجد درجات مدخلة في الفصل الحالي سيُطلب تأكيد تصفير درجات الفصل الحالي.</li>
+                    <li><span class="guide-item-title">4. التحسين والمقررات الإضافية (الفصول 2 إلى 6):</span> يمكنك نقل مقرر ناجح (50 إلى 99.5) للتحسين وفق ضوابط الفصول (مع مراعاة شرط 24 ساعة في الفصل الأول للتحسين في الفصل الثاني واستثناء مقرري المواطنة 201 و301 وفق الضوابط)، أو إضافة مقرر إضافي / تعلم ذاتي مع إمكانية إلغاء أو حذف أي إضافة.</li>
+                    <li><span class="guide-item-title">5. الدور الثاني وقيود الساعات والترفيع:</span> في نهاية السنة الأولى (بعد ف2، بحد أقصى 12 ساعة للدور الثاني وبشرط 24 ساعة مجتازة) والسنة الثانية (بعد ف4، بحد أقصى 12 ساعة وبشرط 68 ساعة مجتازة) والسنة الثالثة (بعد ف6، بحد أقصى 20 ساعة وبشرط 132 ساعة مجتازة)، يُطرح الدور الثاني للمستوفين مع حساب معدل فصلي للدور الثاني بعد كل سنة دراسية. كما يُشترط 36 ساعة للانتقال للسنة الثانية و80 ساعة للسنة الثالثة (وإلا يُعد الطالب جزئياً)، و156 ساعة مع خلو السجل من الرسوب لإظهار التقرير النهائي.</li>
+                    <li><span class="guide-item-title">6. نقاط القوة والضعف، اقتراح المسار، ومستكشف المقررات بالساعات:</span> قبل اختيار المسار يعرض النظام نقاط القوة والضعف والمسار المقترح اعتماداً على متوسط المواد العلمية والتجارية والأدبية مع تأكيد أن القرار يعتمد على قدراتك وميولك والدرجات مقياس لقدراتك، كما يتيح زر «استعراض مقررات المسارات التخصصية بالساعات» تصفح مقررات الفصول 3 إلى 6 وساعاتها في أي وقت.</li>
+                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول ومعدل الدور الثاني والمعدل التراكمي والرسوم البيانية وزر «إرسال التقرير عبر واتساب».</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn btn-secondary" onclick="showSection(state.name ? 'step2' : 'step1')">
+                <i class="fa-solid fa-arrow-right"></i> العودة إلى الحاسبة
+            </button>
+        </div>
+
+        <!-- Live Dashboard with Circular GPA Rings -->
+        <div id="liveDashboard" class="dashboard-shell" style="display: none;">
+            <div class="circles-row">
+                <div class="circular-gpa-card">
+                    <div class="gpa-ring" id="semGpaRing">
+                        <div class="gpa-ring-inner">
+                            <div class="gpa-ring-val" id="dashSemPct">0.0%</div>
+                            <div class="gpa-ring-status" id="dashSemRingLabel">-</div>
+                        </div>
+                    </div>
+                    <div class="gpa-ring-meta">
+                        <div class="gpa-ring-title">المعدل الفصلي</div>
+                        <div class="gpa-ring-sub" id="dashSemRatingSub">التقدير: -</div>
+                        <span class="tier-pill tier-neutral" id="dashSemTierBadge">بانتظار الدرجات</span>
+                    </div>
+                </div>
+
+                <div class="circular-gpa-card">
+                    <div class="gpa-ring" id="cumGpaRing">
+                        <div class="gpa-ring-inner">
+                            <div class="gpa-ring-val" id="dashCumPct">0.0%</div>
+                            <div class="gpa-ring-status" id="dashCumRingLabel">-</div>
+                        </div>
+                    </div>
+                    <div class="gpa-ring-meta">
+                        <div class="gpa-ring-title">المعدل التراكمي</div>
+                        <div class="gpa-ring-sub" id="dashCumRatingSub">التقدير العام: -</div>
+                        <span class="tier-pill tier-neutral" id="dashCumTierBadge">بانتظار الدرجات</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dash-card">
+                    <div class="label">التقدير العام</div>
+                    <div class="value" id="dashOverallRating">-</div>
+                    <div class="sub-value">التراكمي</div>
+                </div>
+                <div class="dash-card">
+                    <div class="label">الساعات المجتازة</div>
+                    <div class="value" id="dashPassedCr">0</div>
+                    <div class="sub-value">من 156 ساعة</div>
+                </div>
+                <div class="dash-card">
+                    <div class="label">غير المجتازة</div>
+                    <div class="value" id="dashFailedCr" style="color: #fca5a5;">0</div>
+                    <div class="sub-value">أقل من 50</div>
+                </div>
+                <div class="dash-card">
+                    <div class="label">الساعات المتبقية</div>
+                    <div class="value" id="dashRemainingCr" style="color: #fde68a;">156</div>
+                    <div class="sub-value">للتخرج</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 1: Student Info -->
+        <div id="step1" class="step-section">
+            <h2 style="margin-bottom: 12px; color: var(--primary); font-size: 1.1rem;">
+                <i class="fa-solid fa-user-graduate"></i> بيانات الطالب الأساسية
+            </h2>
+            <div class="form-group">
+                <label for="studentName">اسم الطالب الكامل:</label>
+                <input type="text" id="studentName" placeholder="أدخل اسم الطالب الثلاثي...">
+            </div>
+            <div class="form-group">
+                <label for="studentGroup">مجموعة توحيد المسارات (الفصل الأول والثاني):</label>
+                <select id="studentGroup">
+                    <option value="A">المجموعة أ</option>
+                    <option value="B">المجموعة ب</option>
+                </select>
+                <div class="group-clarification-box">
+                    <strong>توضيح مجموعات توحيد المسارات:</strong><br>
+                    • <strong>المجموعة أ:</strong> الطلبة الذين يدرسون (فيز102، حيا102، قصد101).<br>
+                    • <strong>المجموعة ب:</strong> الطلبة الذين يدرسون (كيم102، اجا102، اسر102، وطن101).
+                </div>
+            </div>
+            <button type="button" class="btn" onclick="startUnifiedSemesters()">
+                البدء بإدخال علامات الفصل الأول <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button type="button" class="btn btn-outline-info" style="margin-top: 10px;" onclick="showSection('stepIntroDetails')">
+                <i class="fa-solid fa-circle-info"></i> تعليمات الاستخدام لكل عناصر الحاسبة (اختياري)
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="showSection('stepIntro')">
+                <i class="fa-solid fa-arrow-right"></i> العودة إلى الصفحة الأولى
+            </button>
+        </div>
+
+        <!-- Step Track Selection -->
+        <div id="stepTrackSelection" class="step-section">
+            <h2 style="margin-bottom: 10px; color: var(--primary); font-size: 1.1rem;">
+                <i class="fa-solid fa-route"></i> اختيار المسار التخصصي
+            </h2>
+            <div id="year1PartialNotice" class="partial-status-box"></div>
+
+            <!-- Strength, Weakness & Track Recommendation Card -->
+            <div id="trackDiagnosticCard" class="diagnostic-card"></div>
+
+            <p style="margin-bottom: 14px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.6;">
+                أتممت إدخال علامات فصول توحيد المسارات (الأول والثاني). يرجى اختيار مسارك التخصصي للانتقال إلى الفصول (الثالث، الرابع، الخامس، السادس):
+            </p>
+            <div class="form-group">
+                <label for="studentTrack">المسار التخصصي:</label>
+                <select id="studentTrack" onchange="syncPreviewTrackFromSelection()">
+                    <option value="chem_bio">المسار العلمي (كيمياء - أحياء)</option>
+                    <option value="phys_math">المسار العلمي (فيزياء - رياضيات)</option>
+                    <option value="commercial">المسار التجاري</option>
+                    <option value="literary">المسار الأدبي (العلوم الإنسانية)</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn btn-outline-info" onclick="toggleTrackExplorer('trackSelectionExplorer')">
+                <i class="fa-solid fa-book-open"></i> استعراض مقررات المسارات التخصصية بالساعات
+            </button>
+
+            <div id="trackSelectionExplorer" class="track-explorer-box" style="display: none;"></div>
+
+            <button type="button" class="btn" onclick="proceedToSpecializedSemesters()">
+                الانتقال إلى الفصل الثالث <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="navigateToSemester('sem2')">
+                <i class="fa-solid fa-arrow-right"></i> العودة إلى الفصل الثاني
+            </button>
+        </div>
+
+        <!-- Step Resit At End of Academic Year -->
+        <div id="stepResit" class="step-section">
+            <h2 id="resitHeading" style="margin-bottom: 10px; color: var(--primary); font-size: 1.15rem;">
+                <i class="fa-solid fa-rotate"></i> الدور الثاني لنهاية السنة الدراسية
+            </h2>
+
+            <div id="resitPartialNotice" class="partial-status-box"></div>
+
+            <div id="resitEligibleSection">
+                <div class="resit-banner" id="resitBannerDesc">
+                    <i class="fa-solid fa-circle-info"></i>
+                    يُطرح الدور الثاني مع نهاية كل سنة دراسية لمن عليه رسوب واستوفى شرط الساعات المعتمدة؛ يمكنك تحديد المقررات التي ترغب في تقديمها في هذا الدور الثاني وإدخال درجتها الجديدة، أو ترك أي مقرر غير محدد لتقديمه في السنوات الأخرى.
+                </div>
+
+                <!-- Resit Semester GPA Card -->
+                <div class="resit-gpa-card" id="resitGpaCard">
+                    <div class="resit-gpa-main">
+                        <i class="fa-solid fa-percent"></i>
+                        <span>المعدل الفصلي للدور الثاني:</span>
+                        <span class="resit-gpa-badge" id="resitSemPctVal">0.0%</span>
+                    </div>
+                    <div class="resit-gpa-sub" id="resitSemRatingVal">التقدير: - | الساعات المقدمة: 0 ساعة</div>
+                </div>
+
+                <div class="resit-cap-tracker" id="resitCapTracker"></div>
+                <div class="resit-cap-warning" id="resitCapWarning"></div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>تقديم الدور الثاني</th>
+                                <th>الرمز</th>
+                                <th>اسم المقرر</th>
+                                <th>الفصل</th>
+                                <th>الساعات</th>
+                                <th>الدرجة السابقة</th>
+                                <th>درجة الدور الثاني (0-100)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resitTableBody"></tbody>
+                    </table>
+                </div>
+
+                <button type="button" class="btn btn-resit" id="resitContinueBtn" onclick="continueAfterResit()">
+                    حفظ الدور الثاني والمتابعة <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+
+            <div id="resitIneligibleSection" style="display: none;">
+                <div class="resit-ineligible-banner" id="resitIneligibleDesc"></div>
+                <button type="button" class="btn" onclick="skipIneligibleResitAndContinue()">
+                    المتابعة <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+
+            <button type="button" class="btn btn-secondary" onclick="backFromResit()">
+                <i class="fa-solid fa-arrow-right"></i> رجوع إلى الفصل
+            </button>
+        </div>
+
+        <!-- Step 2: Semester Courses & Grades -->
+        <div id="step2" class="step-section">
+            <div class="sem-nav-bar">
+                <span style="font-size: 0.8rem; font-weight: 800; color: var(--primary);">
+                    <i class="fa-solid fa-compass"></i> التنقل بين الفصول:
+                </span>
+                <div class="sem-pills" id="semNavPills"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;">
+                <h2 id="currentSemHeading" style="color: var(--primary); font-size: 1.1rem;">الفصل الأول</h2>
+                <span id="trackBadge" style="font-size: 0.78rem; background: #e8f4f8; color: var(--primary); padding: 4px 10px; border-radius: 12px; font-weight: 700;"></span>
+            </div>
+
+            <div id="progressionBlockNotice" class="partial-status-box"></div>
+
+            <!-- Improvement & Extra Course Controls (Semesters 2 to 6 ONLY) -->
+            <div id="improvementSectionWrapper" style="display: none;">
+                <div class="action-btns-row">
+                    <button type="button" id="improveBtn" class="btn btn-improve" onclick="toggleImprovementBox()">
+                        <i class="fa-solid fa-plus-circle"></i> تقديم طلب تحسين لمقرر من فصل سابق
+                    </button>
+                    <button type="button" class="btn btn-extra" onclick="toggleExtraCourseBox()">
+                        <i class="fa-solid fa-book-medical"></i> إضافة مقرر إضافي / تعلم ذاتي
+                    </button>
+                </div>
+
+                <div id="sem2RuleNote" class="sem2-rule-note"></div>
+
+                <div id="improveBox" class="action-box">
+                    <label for="improveCourseSelect">اختر المقرر المتاح للتحسين (ناجح من 50 إلى 99.5؛ سيُحذف من فصله الأصلي ويُضاف هنا):</label>
+                    <select id="improveCourseSelect" style="margin-bottom: 10px;"></select>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn" style="margin-top: 0;" onclick="confirmAddImprovement()">
+                            <i class="fa-solid fa-check"></i> إضافة المقرر لهذا الفصل
+                        </button>
+                        <button type="button" class="btn btn-secondary" style="margin-top: 0;" onclick="toggleImprovementBox()">
+                            إلغاء
+                        </button>
+                    </div>
+                </div>
+
+                <div id="extraCourseBox" class="action-box" style="background: #f0fdfa; border-color: #99f6e4;">
+                    <label for="extraCoursePreset">اختر من المقررات الشائعة أو أدخل بيانات المقرر الإضافي:</label>
+                    <select id="extraCoursePreset" onchange="fillExtraCoursePreset()" style="margin-bottom: 10px;">
+                        <option value="">-- اختيار سريع (اختياري) --</option>
+                        <option value="وطن101|التربية للمواطنة وحقوق الإنسان (تعلم ذاتي)|2">وطن101 - التربية للمواطنة (تعلم ذاتي - 2 ساعة)</option>
+                        <option value="اجا102|الجغرافيا الاقتصادية|2">اجا102 - الجغرافيا الاقتصادية (2 ساعة)</option>
+                        <option value="عرب101|اللغة العربية 1|4">عرب101 - اللغة العربية 1 (4 ساعات)</option>
+                    </select>
+                    <div style="display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; margin-bottom: 10px;">
+                        <input type="text" id="extraCodeInput" placeholder="الرمز (مثال: وطن101)">
+                        <input type="text" id="extraNameInput" placeholder="اسم المقرر">
+                        <select id="extraCreditsInput">
+                            <option value="2">2 ساعة</option>
+                            <option value="4">4 ساعات</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button type="button" class="btn" style="margin-top: 0;" onclick="confirmAddExtraCourse()">
+                            <i class="fa-solid fa-check"></i> اعتماد المقرر الإضافي
+                        </button>
+                        <button type="button" class="btn btn-secondary" style="margin-top: 0;" onclick="toggleExtraCourseBox()">
+                            إلغاء
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-outline-info" style="margin-bottom: 12px;" onclick="toggleTrackExplorer('semExplorer')">
+                <i class="fa-solid fa-book-open"></i> استعراض مقررات المسارات التخصصية بالساعات
+            </button>
+
+            <div id="semExplorer" class="track-explorer-box" style="display: none;"></div>
+
+            <div id="validationBanner" class="validation-banner"></div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الرمز</th>
+                            <th>اسم المقرر</th>
+                            <th>الساعات</th>
+                            <th>العلامة (0-100)</th>
+                            <th>الحالة والتقدير</th>
+                        </tr>
+                    </thead>
+                    <tbody id="coursesTableBody"></tbody>
+                </table>
+            </div>
+
+            <button type="button" class="btn" id="nextStepBtn" onclick="handleNextStep()">
+                حفظ والانتقال للفصل التالي <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="handlePrevStep()">
+                <i class="fa-solid fa-arrow-right"></i> رجوع
+            </button>
+        </div>
+
+        <!-- Step 3: Final Report -->
+        <div id="step3" class="step-section">
+            <h2 style="margin-bottom: 12px; color: var(--primary); font-size: 1.15rem;">
+                <i class="fa-solid fa-file-invoice"></i> التقرير النهائي للمعدل الفصلي والتراكمي
+            </h2>
+            <div id="finalSummaryBox" class="summary-card"></div>
+
+            <div class="chart-card">
+                <div class="chart-header-row">
+                    <div class="chart-title">
+                        <i class="fa-solid fa-chart-line"></i> مقارنة المعدل الفصلي والمعدل التراكمي (%)
+                    </div>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-box"></span> المعدل الفصلي</span>
+                        <span class="legend-item"><span class="legend-line"></span> المعدل التراكمي</span>
+                    </div>
+                </div>
+                <div class="chart-canvas-wrap">
+                    <canvas id="gpaChart" width="740" height="300"></canvas>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-whatsapp" onclick="sendWhatsAppReport()">
+                <i class="fa-brands fa-whatsapp"></i> إرسال التقرير عبر واتساب
+            </button>
+            <button type="button" class="btn" onclick="returnFromReportToSemesters()">
+                <i class="fa-solid fa-pen-to-square"></i> العودة لتعديل الدرجات أو الفصول
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetAll()">
+                <i class="fa-solid fa-rotate-right"></i> بدء حساب جديد لطالب آخر
+            </button>
+        </div>
+
+        <div class="footer-note">
+            <div class="footer-author">إعداد المرشد الأكاديمي والمهني عبدالنبي منصور محمد آل سعيد</div>
+            <div class="footer-wishes">مع تمنيات أعضاء مكتب الإرشاد الأكاديمي والمهني لك بالتوفيق والنجاح</div>
+        </div>
+    </div>
+</div>
+
+<!-- Return & Reset Current Semester Grades Confirmation Modal -->
+<div id="confirmReturnModal" class="modal-overlay">
+    <div class="modal-card">
+        <div class="modal-icon">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="modal-title">تأكيد الرجوع وتصفير الدرجات المدخلة</div>
+        <div class="modal-desc" id="confirmReturnText" style="text-align: center;">
+            عند الرجوع سيتم تصفير الدرجات التي أدخلتها في هذا الفصل. هل توافق على المتابعة؟
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-danger" id="confirmReturnYesBtn">
+                <i class="fa-solid fa-check"></i> موافق، تصفير الدرجات
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="closeConfirmReturnModal()">
+                <i class="fa-solid fa-xmark"></i> إلغاء
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Failed Credits Reminder Before Final Report Modal -->
+<div id="failedReminderModal" class="modal-overlay">
+    <div class="modal-card danger-top">
+        <div class="modal-icon">
+            <i class="fa-solid fa-circle-exclamation"></i>
+        </div>
+        <div class="modal-title">تنبيه: توجد ساعات غير مجتازة</div>
+        <div class="modal-desc" id="failedReminderBody"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn" id="proceedToReportBtn">
+                <i class="fa-solid fa-file-lines"></i> متابعة إلى التقرير النهائي
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="closeFailedReminderModal()">
+                <i class="fa-solid fa-pen"></i> العودة للمراجعة
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const TOTAL_PLAN_CREDITS = 156;
+    const UNIFIED_PLAN_CREDITS = 52;
+    const SEM2_MIN_SEM1_CREDITS_FOR_IMPROVEMENT = 24;
+    const YEAR1_MIN_PASSED_FOR_YEAR2 = 36;
+    const YEAR2_MIN_PASSED_FOR_YEAR3 = 80;
+
+    const rawCoursesData = {
+        level1_A: {
+            sem1: [
+                { code: "دين101", name: "دراسات في العقيدة", credits: 2 },
+                { code: "عرب101", name: "ملامح من صور الذات", credits: 4 },
+                { code: "انج101", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض151", name: "الرياضيات1", credits: 4 },
+                { code: "بدن101", name: "الإعداد البدني", credits: 2 },
+                { code: "فيز102", name: "الفيزياء1", credits: 2 },
+                { code: "حيا102", name: "الأحياء1", credits: 2 },
+                { code: "تقن107", name: "البرمجة بلغة بايثون", credits: 2 },
+                { code: "قصد101", name: "التربية الإقتصادية", credits: 4 }
+            ],
+            sem2: [
+                { code: "دين302", name: "التربية الإسلامية5", credits: 2 },
+                { code: "عرب102", name: "من فنون الأدب", credits: 4 },
+                { code: "انج102", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض152", name: "الرياضيات2", credits: 4 },
+                { code: "بدن201", name: "الإعداد البدني", credits: 2 },
+                { code: "أسر102", name: "مهارات الحياة", credits: 2 },
+                { code: "كيم102", name: "الكيمياء1", credits: 2 },
+                { code: "وطن101", name: "التربية للمواطنة", credits: 2 },
+                { code: "اجا102", name: "الجغرافيا الإقتصادية", credits: 2 },
+                { code: "تقن108", name: "البرمجة بلغة بايثون", credits: 2 }
+            ]
+        },
+        level1_B: {
+            sem1: [
+                { code: "دين101", name: "دراسات في العقيدة", credits: 2 },
+                { code: "عرب101", name: "ملامح من صور الذات", credits: 4 },
+                { code: "انج101", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض151", name: "الرياضيات1", credits: 4 },
+                { code: "بدن101", name: "الإعداد البدني", credits: 2 },
+                { code: "أسر102", name: "مهارات الحياة", credits: 2 },
+                { code: "كيم102", name: "الكيمياء1", credits: 2 },
+                { code: "وطن101", name: "التربية للمواطنة", credits: 2 },
+                { code: "اجا102", name: "الجغرافيا الإقتصادية", credits: 2 },
+                { code: "تقن107", name: "البرمجة بلغة البايثون", credits: 2 }
+            ],
+            sem2: [
+                { code: "دين302", name: "التربية الإسلامية5", credits: 2 },
+                { code: "عرب102", name: "من فنون الأدب", credits: 4 },
+                { code: "انج102", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض152", name: "الرياضيات2", credits: 4 },
+                { code: "بدن201", name: "الإعداد البدني", credits: 2 },
+                { code: "فيز102", name: "الفيزياء1", credits: 2 },
+                { code: "حيا102", name: "الأحياء1", credits: 2 },
+                { code: "تقن108", name: "البرمجة بلغة بايثون", credits: 2 },
+                { code: "قصد101", name: "التربية الإقتصادية", credits: 4 }
+            ]
+        },
+        chem_bio: {
+            sem3: [
+                { code: "دين201", name: "أحكام الأسرة في الإسلام", credits: 2 },
+                { code: "عرب201", name: "اللغة العربية في النص الحجاجي", credits: 4 },
+                { code: "انج201", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض253", name: "الرياضيات3", credits: 2 },
+                { code: "بدن301", name: "ألعاب القوة", credits: 2 },
+                { code: "حيا211", name: "الأحياء2", credits: 4 },
+                { code: "كيم211", name: "الكيمياء2", credits: 4 },
+                { code: "فيز210", name: "الفيزياء2", credits: 2 },
+                { code: "ريض261", name: "الرياضيات3", credits: 2 }
+            ],
+            sem4: [
+                { code: "دين204", name: "التربية الإسلامية4", credits: 2 },
+                { code: "عرب202", name: "اللغة العربية (الأدب والحياة)", credits: 4 },
+                { code: "انج202", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا203", name: "تاريخ البحرين الحديث والمعاصر", credits: 2 },
+                { code: "وطن201", name: "التربية للمواطنة وحقوق الإنسان 2", credits: 2 },
+                { code: "حيا217", name: "الأحياء3", credits: 2 },
+                { code: "كيم214", name: "الكيمياء3", credits: 4 },
+                { code: "جيو211", name: "جيولوجيا1", credits: 2 },
+                { code: "فيز218", name: "الفيزياء3", credits: 2 },
+                { code: "ريض262", name: "الرياضيات4", credits: 2 }
+            ],
+            sem5: [
+                { code: "دين301", name: "السلوك الاجتماعي في الإسلام", credits: 2 },
+                { code: "عرب301", name: "الأدب البحريني", credits: 2 },
+                { code: "انج301", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا103", name: "تاريخ العالم الحديث والمعاصر", credits: 2 },
+                { code: "حيا316", name: "الأحياء4", credits: 4 },
+                { code: "كيم315", name: "الكيمياء4", credits: 4 },
+                { code: "ريض364", name: "الرياضيات5", credits: 4 },
+                { code: "فيز311", name: "الفيزياء4", credits: 2 },
+                { code: "وطن301", name: "التربية للمواطنة وحقوق الإنسان3", credits: 2 }
+            ],
+            sem6: [
+                { code: "علم202", name: "التربية البيئية والتنمية المستدامة", credits: 4 },
+                { code: "عرب302", name: "النص على النص", credits: 4 },
+                { code: "انج302", name: "اللغة الإنجليزية", credits: 2 },
+                { code: "حيا317", name: "الأحياء5", credits: 4 },
+                { code: "كيم318", name: "الكيمياء5", credits: 2 },
+                { code: "ريض366", name: "الرياضيات6", credits: 4 },
+                { code: "مقرر اختياري", name: "مقرر اختياري", credits: 2 },
+                { code: "ريض352", name: "الرياضيات7", credits: 2 },
+                { code: "تقن221", name: "بايثون للرياضيات", credits: 2 }
+            ]
+        },
+        phys_math: {
+            sem3: [
+                { code: "دين201", name: "أحكام الأسرة في الإسلام", credits: 2 },
+                { code: "عرب201", name: "اللغة العربية في النص الحجاجي", credits: 4 },
+                { code: "انج201", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض253", name: "الرياضيات3", credits: 2 },
+                { code: "بدن301", name: "ألعاب القوة", credits: 2 },
+                { code: "حيا215", name: "الأحياء2", credits: 2 },
+                { code: "كيم211", name: "الكيمياء2", credits: 4 },
+                { code: "فيز217", name: "الفيزياء2", credits: 4 },
+                { code: "ريض261", name: "الرياضيات3", credits: 2 }
+            ],
+            sem4: [
+                { code: "دين204", name: "التربية الإسلامية4", credits: 2 },
+                { code: "عرب202", name: "اللغة العربية (الأدب والحياة)", credits: 4 },
+                { code: "انج202", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا203", name: "تاريخ البحرين الحديث والمعاصر", credits: 2 },
+                { code: "حيا217", name: "الأحياء3", credits: 2 },
+                { code: "كيم216", name: "الكيمياء3", credits: 2 },
+                { code: "فيز219", name: "الفيزياء3", credits: 4 },
+                { code: "ريض262", name: "الرياضيات4", credits: 2 },
+                { code: "ريض263", name: "الرياضيات4", credits: 4 }
+            ],
+            sem5: [
+                { code: "دين301", name: "السلوك الاجتماعي في الإسلام", credits: 2 },
+                { code: "عرب301", name: "الأدب البحريني", credits: 2 },
+                { code: "انج301", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا103", name: "تاريخ العالم الحديث والمعاصر", credits: 2 },
+                { code: "كيم317", name: "الكيمياء4", credits: 2 },
+                { code: "ريض364", name: "الرياضيات5", credits: 4 },
+                { code: "ريض365", name: "الرياضيات5", credits: 2 },
+                { code: "فيز312", name: "الفيزياء4", credits: 4 },
+                { code: "وطن201", name: "التربية للمواطنة وحقوق الإنسان2", credits: 2 },
+                { code: "مقرر اختياري", name: "مقرر اختياري", credits: 2 }
+            ],
+            sem6: [
+                { code: "علم202", name: "التربية البيئية والتنمية المستدامة", credits: 4 },
+                { code: "عرب302", name: "النص على النص", credits: 4 },
+                { code: "انج302", name: "اللغة الإنجليزية", credits: 2 },
+                { code: "فيز313", name: "الفيزياء5", credits: 2 },
+                { code: "فيز324", name: "الفيزياء6", credits: 2 },
+                { code: "حيا318", name: "الأحياء4", credits: 2 },
+                { code: "ريض366", name: "الرياضيات6", credits: 4 },
+                { code: "وطن301", name: "التربية للمواطنة وحقوق الانسان3", credits: 2 },
+                { code: "ريض352", name: "الرياضيات7", credits: 2 },
+                { code: "تقن221", name: "بايثون للرياضيات", credits: 2 }
+            ]
+        },
+        commercial: {
+            sem3: [
+                { code: "دين201", name: "أحكام الأسرة في الإسلام", credits: 2 },
+                { code: "عرب201", name: "اللغة العربية في النص الحجاجي", credits: 4 },
+                { code: "انج201", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض253", name: "الرياضيات3", credits: 2 },
+                { code: "بدن301", name: "ألعاب القوة", credits: 2 },
+                { code: "ادر111", name: "إدارة مكتبية", credits: 2 },
+                { code: "قصد211", name: "مبادئ الاقتصاد", credits: 2 },
+                { code: "مال111", name: "الرياضة المالية", credits: 4 },
+                { code: "تام211", name: "التأمين", credits: 2 },
+                { code: "تقن221", name: "بايثون للرياضيات", credits: 2 }
+            ],
+            sem4: [
+                { code: "دين204", name: "التربية الإسلامية4", credits: 2 },
+                { code: "عرب202", name: "اللغة العربية (الأدب والحياة)", credits: 4 },
+                { code: "انج202", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا203", name: "تاريخ البحرين الحديث والمعاصر", credits: 2 },
+                { code: "سفر334", name: "السفر والسياحة", credits: 2 },
+                { code: "قان322", name: "قانون العمل", credits: 2 },
+                { code: "محا111", name: "مبادئ المحاسبة", credits: 4 },
+                { code: "قصد312", name: "الاقتصاد", credits: 2 },
+                { code: "ريض261", name: "الرياضيات3", credits: 2 },
+                { code: "وطن201", name: "التربية للمواطنة وحقوق الإنسان2", credits: 2 }
+            ],
+            sem5: [
+                { code: "دين301", name: "السلوك الاجتماعي في الإسلام", credits: 2 },
+                { code: "عرب301", name: "الأدب البحريني", credits: 2 },
+                { code: "انج301", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا103", name: "تاريخ العالم الحديث والمعاصر", credits: 2 },
+                { code: "محا212", name: "المحاسبة المالية2", credits: 4 },
+                { code: "ريض362", name: "الرياضيات4", credits: 2 },
+                { code: "ادر215", name: "المشروعات الصغيرة وريادة الأعمال", credits: 2 },
+                { code: "قصد236", name: "الأقتصاد الرقمي", credits: 2 },
+                { code: "بنك211", name: "مقدمة في البنوك والعمليات المصرفية", credits: 4 },
+                { code: "وطن301", name: "التربية للمواطنة وحقوق الإنسان3", credits: 2 }
+            ],
+            sem6: [
+                { code: "علم202", name: "التربية البيئية والتنمية المستدامة", credits: 4 },
+                { code: "عرب302", name: "النص على النص", credits: 4 },
+                { code: "انج302", name: "اللغة الإنجليزية", credits: 2 },
+                { code: "محا213", name: "المحاسبة المالية3", credits: 2 },
+                { code: "مال316", name: "الرياضة المالية2", credits: 4 },
+                { code: "ريض363", name: "الرياضيات5", credits: 4 },
+                { code: "انج225", name: "اللغة الإنجليزية إدارة الأعمال", credits: 4 },
+                { code: "ريض352", name: "الرياضيات7", credits: 2 }
+            ]
+        },
+        literary: {
+            sem3: [
+                { code: "دين201", name: "أحكام الأسرة في الإسلام", credits: 2 },
+                { code: "عرب201", name: "اللغة العربية في النص الحجاجي", credits: 4 },
+                { code: "انج201", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "ريض253", name: "الرياضيات3", credits: 2 },
+                { code: "بدن301", name: "ألعاب القوة", credits: 2 },
+                { code: "عرب213", name: "اللغة العربية الشعر العربي القديم", credits: 2 },
+                { code: "انج217", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا210", name: "جغرافيا الوطن العربي", credits: 2 },
+                { code: "تقن221", name: "بايثون للرياضيات", credits: 2 },
+                { code: "مقرر اختياري", name: "مقرر اختياري", credits: 2 }
+            ],
+            sem4: [
+                { code: "دين204", name: "التربية الإسلامية4", credits: 2 },
+                { code: "عرب202", name: "اللغة العربية (الأدب والحياة)", credits: 4 },
+                { code: "انج202", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا203", name: "تاريخ البحرين الحديث والمعاصر", credits: 2 },
+                { code: "عرب214", name: "اللغة العربية الأدب في العصر العباسي والأندلسي", credits: 2 },
+                { code: "اجا211", name: "الجغرافيا الطبيعية", credits: 4 },
+                { code: "دين216", name: "التربية الإسلامية7", credits: 2 },
+                { code: "انس211", name: "مبادئ علم الإجتماع", credits: 2 },
+                { code: "وطن201", name: "التربية للمواطنة وحقوق الإنسان2", credits: 2 },
+                { code: "مقرر اختياري", name: "مقرر اختياري", credits: 2 }
+            ],
+            sem5: [
+                { code: "دين301", name: "السلوك الاجتماعي في الإسلام", credits: 2 },
+                { code: "عرب301", name: "الأدب البحريني", credits: 2 },
+                { code: "انج301", name: "اللغة الإنجليزية", credits: 4 },
+                { code: "اجا103", name: "تاريخ العالم الحديث والمعاصر", credits: 2 },
+                { code: "عرب221", name: "اللغة العربية10 الأدب الحديث التيار الإحيائي والرومانسي", credits: 4 },
+                { code: "انج218", name: "الكتابة الوظيفية", credits: 4 },
+                { code: "اجا312", name: "الجغرافيا السكانية", credits: 2 },
+                { code: "اجا221", name: "جغرافيا دول الخليج العربية", credits: 2 },
+                { code: "انس311", name: "علم النفس العام", credits: 2 },
+                { code: "وطن301", name: "التربية للمواطنة وحقوق الإنسان3", credits: 2 }
+            ],
+            sem6: [
+                { code: "علم202", name: "التربية البيئية والتنمية المستدامة", credits: 4 },
+                { code: "عرب302", name: "النص على النص", credits: 4 },
+                { code: "انج302", name: "اللغة الإنجليزية", credits: 2 },
+                { code: "عرب222", name: "اللغة العربية11 الأدب العربي الحديث المدرسة الواقعية", credits: 4 },
+                { code: "دين326", name: "التربية الإسلامية9", credits: 2 },
+                { code: "اجا213", name: "تاريخ العرب الحديث والمعاصر", credits: 4 },
+                { code: "انس213", name: "مشكلات فلسفية", credits: 2 },
+                { code: "عرب311", name: "اللغة العربية9 من الأدب العالمي", credits: 2 },
+                { code: "ريض352", name: "الرياضيات7", credits: 2 }
+            ]
+        }
+    };
+
+    function normalizeArabicCode(str) {
+        return str.replace(/[أإآ]/g, 'ا').trim();
+    }
+
+    function sortCoursesByCode(list) {
+        return [...list].sort((a, b) => normalizeArabicCode(a.code).localeCompare(normalizeArabicCode(b.code), 'ar'));
+    }
+
+    const coursesData = {};
+    for (const groupKey in rawCoursesData) {
+        coursesData[groupKey] = {};
+        for (const semKey in rawCoursesData[groupKey]) {
+            coursesData[groupKey][semKey] = sortCoursesByCode(rawCoursesData[groupKey][semKey]);
+        }
+    }
+
+    const semOrder = ["sem1", "sem2", "sem3", "sem4", "sem5", "sem6"];
+    const specSemOrder = ["sem3", "sem4", "sem5", "sem6"];
+    const semShortLabels = {
+        sem1: "ف1",
+        sem2: "ف2",
+        sem3: "ف3",
+        sem4: "ف4",
+        sem5: "ف5",
+        sem6: "ف6"
+    };
+    const semLabels = {
+        sem1: "الفصل الأول (توحيد المسارات)",
+        sem2: "الفصل الثاني (توحيد المسارات)",
+        sem3: "الفصل الثالث",
+        sem4: "الفصل الرابع",
+        sem5: "الفصل الخامس",
+        sem6: "الفصل السادس"
+    };
+    const academicYearLabels = {
+        sem2: "نهاية السنة الدراسية الأولى",
+        sem4: "نهاية السنة الدراسية الثانية",
+        sem6: "نهاية السنة الدراسية الثالثة"
+    };
+
+    const resitEligibilityRules = {
+        sem2: {
+            minPassedCredits: 24,
+            maxResitCredits: 12,
+            sems: ["sem1", "sem2"],
+            yearLabel: "السنة الأولى",
+            scopeText: "من الفصلين (الأول والثاني)"
+        },
+        sem4: {
+            minPassedCredits: 68,
+            maxResitCredits: 12,
+            sems: ["sem1", "sem2", "sem3", "sem4"],
+            yearLabel: "السنة الثانية",
+            scopeText: "من الفصول الأربعة (الأول حتى الرابع)"
+        },
+        sem6: {
+            minPassedCredits: 132,
+            maxResitCredits: 20,
+            sems: ["sem1", "sem2", "sem3", "sem4", "sem5", "sem6"],
+            yearLabel: "السنة الثالثة",
+            scopeText: "من الفصول الستة (الأول حتى السادس)"
+        }
+    };
+
+    const trackLabels = {
+        chem_bio: "علمي (كيمياء - أحياء)",
+        phys_math: "علمي (فيزياء - رياضيات)",
+        commercial: "المسار التجاري",
+        literary: "المسار الأدبي"
+    };
+
+    const sem2AllowedImprovementCodes = {
+        A: new Set(["فيز102", "حيا102", "قصد101"].map(normalizeArabicCode)),
+        B: new Set(["وطن101", "اجا102", "أسر102", "كيم102"].map(normalizeArabicCode))
+    };
+
+    const improvementAllowedSources = {
+        sem2: ["sem1"],
+        sem3: ["sem1"],
+        sem4: ["sem2"],
+        sem5: ["sem3"],
+        sem6: ["sem4"]
+    };
+
+    const specialNationalImprovementCodes = new Set(["وطن201", "وطن301"].map(normalizeArabicCode));
+
+    let state = {
+        name: "",
+        group: "A",
+        track: "chem_bio",
+        trackSelected: false,
+        currentSem: "sem1",
+        visitedSems: new Set(["sem1"]),
+        grades: { sem1: {}, sem2: {}, sem3: {}, sem4: {}, sem5: {}, sem6: {} },
+        improvements: [],
+        extraCourses: [],
+        resitSelections: {},
+        resitGrades: {},
+        resitAttemptYear: {},
+        resitContext: null
+    };
+
+    let explorerState = {
+        track: "chem_bio",
+        sem: "sem3",
+        openTargetId: null
+    };
+
+    let pendingReturnAction = null;
+
+    // --- Circular GPA Color Tier Helper ---
+    function getGpaColorTier(pct, hasActiveCourses) {
+        if (!hasActiveCourses) {
+            return {
+                color: "#94a3b8",
+                label: "-",
+                badgeText: "بانتظار الدرجات",
+                badgeClass: "tier-neutral"
+            };
+        }
+        if (pct >= 90) {
+            return {
+                color: "#3b82f6",
+                label: "ممتاز",
+                badgeText: "متفوق / ممتاز",
+                badgeClass: "tier-blue"
+            };
+        }
+        if (pct >= 80) {
+            return {
+                color: "#22c55e",
+                label: "جيد جداً",
+                badgeText: "جيد جداً",
+                badgeClass: "tier-green"
+            };
+        }
+        if (pct >= 70) {
+            return {
+                color: "#eab308",
+                label: "جيد",
+                badgeText: "جيد",
+                badgeClass: "tier-yellow"
+            };
+        }
+        if (pct >= 60) {
+            return {
+                color: "#f97316",
+                label: "متوسط",
+                badgeText: "متوسط",
+                badgeClass: "tier-orange"
+            };
+        }
+        return {
+            color: "#ef4444",
+            label: "متدني",
+            badgeText: "متدني / غير مجتاز",
+            badgeClass: "tier-red"
+        };
+    }
+
+    function applyCircularGpaStyle(ringId, pct, hasActiveCourses, ringLabelId, tierBadgeId) {
+        const ringEl = document.getElementById(ringId);
+        const ringLabelEl = document.getElementById(ringLabelId);
+        const tierBadgeEl = document.getElementById(tierBadgeId);
+        const tier = getGpaColorTier(pct, hasActiveCourses);
+        const clampedPct = hasActiveCourses ? Math.max(0, Math.min(100, pct)) : 0;
+
+        if (ringEl) {
+            ringEl.style.setProperty('--pct', clampedPct.toFixed(1));
+            ringEl.style.setProperty('--ring-color', tier.color);
+        }
+        if (ringLabelEl) {
+            ringLabelEl.textContent = tier.label;
+            ringLabelEl.style.color = tier.color;
+        }
+        if (tierBadgeEl) {
+            tierBadgeEl.textContent = tier.badgeText;
+            tierBadgeEl.className = `tier-pill ${tier.badgeClass}`;
+        }
+    }
+
+    // --- Strengths, Weaknesses & Track Recommendation (Based on Domain Averages) ---
+    function analyzeSem1Sem2Performance() {
+        const collected = [];
+        ["sem1", "sem2"].forEach(sKey => {
+            const courses = getEffectiveSemesterCourses(sKey);
+            courses.forEach(c => {
+                if (c.isMovedOut) return;
+                const g = getEffectiveCourseGrade(sKey, c.code);
+                if (g !== undefined && !isNaN(g)) {
+                    collected.push({
+                        code: c.code,
+                        normCode: normalizeArabicCode(c.code),
+                        name: c.name,
+                        credits: c.credits,
+                        grade: g
+                    });
+                }
+            });
+        });
+
+        const strengths = collected
+            .filter(item => item.grade >= 80)
+            .sort((a, b) => b.grade - a.grade);
+
+        const weaknesses = collected
+            .filter(item => item.grade < 65)
+            .sort((a, b) => a.grade - b.grade);
+
+        function domainAverage(codeList) {
+            const norms = new Set(codeList.map(normalizeArabicCode));
+            const matching = collected.filter(item => norms.has(item.normCode));
+            if (matching.length === 0) return null;
+            const totalW = matching.reduce((sum, x) => sum + x.grade * x.credits, 0);
+            const totalC = matching.reduce((sum, x) => sum + x.credits, 0);
+            return totalC > 0 ? totalW / totalC : null;
+        }
+
+        const sciAvg = domainAverage(["ريض151", "ريض152", "فيز102", "حيا102", "كيم102"]);
+        const commAvg = domainAverage(["قصد101", "اجا102"]);
+        const litAvg = domainAverage(["عرب101", "عرب102", "انج101", "انج102", "وطن101", "أسر102", "دين101", "دين302"]);
+
+        const physAvg = domainAverage(["فيز102", "ريض151", "ريض152"]);
+        const chemBioAvg = domainAverage(["كيم102", "حيا102", "ريض151", "ريض152"]);
+
+        const sciVal = sciAvg !== null ? sciAvg : 0;
+        const commVal = commAvg !== null ? commAvg : 0;
+        const litVal = litAvg !== null ? litAvg : 0;
+
+        let recommendedTrack = "chem_bio";
+        if (sciVal >= commVal && sciVal >= litVal) {
+            const pVal = physAvg !== null ? physAvg : sciVal;
+            const cbVal = chemBioAvg !== null ? chemBioAvg : sciVal;
+            recommendedTrack = pVal > cbVal ? "phys_math" : "chem_bio";
+        } else if (commVal >= sciVal && commVal >= litVal) {
+            recommendedTrack = "commercial";
+        } else {
+            recommendedTrack = "literary";
+        }
+
+        return {
+            strengths,
+            weaknesses,
+            sciAvg,
+            commAvg,
+            litAvg,
+            recommendedTrack
+        };
+    }
+
+    function renderTrackDiagnosticCard() {
+        const card = document.getElementById('trackDiagnosticCard');
+        if (!card) return;
+
+        const analysis = analyzeSem1Sem2Performance();
+
+        const strengthHtml = analysis.strengths.length > 0
+            ? analysis.strengths.slice(0, 5).map(s => `• <strong>${s.code} (${s.name})</strong>: ${s.grade}%`).join("<br>")
+            : "لم تظهر درجات مرتفعة (80% فأعلى) بعد؛ يُنصح بتعزيز الأداء في المواد الأساسية.";
+
+        const weaknessHtml = analysis.weaknesses.length > 0
+            ? analysis.weaknesses.slice(0, 5).map(w => `• <strong>${w.code} (${w.name})</strong>: ${w.grade}%`).join("<br>")
+            : "لا توجد نقاط ضعف دون 65% في الفصلين الأول والثاني.";
+
+        const sciText = analysis.sciAvg !== null ? `${analysis.sciAvg.toFixed(1)}%` : "-";
+        const commText = analysis.commAvg !== null ? `${analysis.commAvg.toFixed(1)}%` : "-";
+        const litText = analysis.litAvg !== null ? `${analysis.litAvg.toFixed(1)}%` : "-";
+
+        const recLabel = trackLabels[analysis.recommendedTrack];
+
+        card.innerHTML = `
+            <div class="diagnostic-title">
+                <i class="fa-solid fa-chart-pie"></i> تحليل نقاط القوة والضعف واقتراح المسار (من الفصلين الأول والثاني)
+            </div>
+            <div class="sw-grid">
+                <div class="strength-box">
+                    <div style="font-weight: 900; margin-bottom: 4px;"><i class="fa-solid fa-circle-check"></i> نقاط القوة</div>
+                    ${strengthHtml}
+                </div>
+                <div class="weakness-box">
+                    <div style="font-weight: 900; margin-bottom: 4px;"><i class="fa-solid fa-triangle-exclamation"></i> نقاط الضعف التي تحتاج دعماً</div>
+                    ${weaknessHtml}
+                </div>
+            </div>
+            <div class="recommendation-box">
+                <div><i class="fa-solid fa-compass"></i> <strong>المسار التخصصي المقترح لك:</strong> <span style="font-weight: 900; color: #1d4ed8;">${recLabel}</span></div>
+                <div class="domain-averages-strip" style="margin-top: 8px;">
+                    <div class="domain-avg-pill">
+                        <span>متوسط المواد العلمية (الرياضيات والعلوم)</span>
+                        <strong>${sciText}</strong>
+                    </div>
+                    <div class="domain-avg-pill">
+                        <span>متوسط المواد التجارية</span>
+                        <strong>${commText}</strong>
+                    </div>
+                    <div class="domain-avg-pill">
+                        <span>متوسط المواد الأدبية</span>
+                        <strong>${litText}</strong>
+                    </div>
+                </div>
+                <div class="guidance-principle-note">
+                    <i class="fa-solid fa-lightbulb"></i> تنويه إرشادي: اختيار المسار التخصصي يعتمد بالدرجة الأولى على <strong>قدرات وميول الطالب</strong>، والدرجات ما هي إلا <strong>مقياس لقدرات الطالب</strong> الحالية، لذا يُنصح بمواءمة متوسطات المجالات مع رغبتك وميولك الحقيقية واستشارة المرشد الأكاديمي.
+                </div>
+                <button type="button" class="apply-rec-btn" onclick="applyRecommendedTrack('${analysis.recommendedTrack}')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> اختيار المسار المقترح (${recLabel})
+                </button>
+            </div>
+        `;
+    }
+
+    function applyRecommendedTrack(trackKey) {
+        const sel = document.getElementById('studentTrack');
+        if (sel) {
+            sel.value = trackKey;
+        }
+        explorerState.track = trackKey;
+        if (explorerState.openTargetId === 'trackSelectionExplorer') {
+            renderTrackExplorerContent('trackSelectionExplorer');
+        }
+    }
+
+    // --- Track Courses Explorer ---
+    function syncPreviewTrackFromSelection() {
+        const sel = document.getElementById('studentTrack');
+        if (sel) {
+            explorerState.track = sel.value;
+            if (explorerState.openTargetId === 'trackSelectionExplorer') {
+                renderTrackExplorerContent('trackSelectionExplorer');
+            }
+        }
+    }
+
+    function toggleTrackExplorer(targetId) {
+        const box = document.getElementById(targetId);
+        if (!box) return;
+
+        if (box.style.display === "block" && explorerState.openTargetId === targetId) {
+            box.style.display = "none";
+            explorerState.openTargetId = null;
+            return;
+        }
+
+        document.querySelectorAll('.track-explorer-box').forEach(el => {
+            el.style.display = "none";
+        });
+
+        if (targetId === 'trackSelectionExplorer') {
+            const sel = document.getElementById('studentTrack');
+            if (sel) explorerState.track = sel.value;
+        } else if (state.trackSelected) {
+            explorerState.track = state.track;
+        }
+
+        if (specSemOrder.includes(state.currentSem)) {
+            explorerState.sem = state.currentSem;
+        }
+
+        explorerState.openTargetId = targetId;
+        box.style.display = "block";
+        renderTrackExplorerContent(targetId);
+    }
+
+    function selectExplorerTrack(trackKey, targetId) {
+        explorerState.track = trackKey;
+        const sel = document.getElementById('studentTrack');
+        if (sel && targetId === 'trackSelectionExplorer') {
+            sel.value = trackKey;
+        }
+        renderTrackExplorerContent(targetId);
+    }
+
+    function selectExplorerSem(semKey, targetId) {
+        explorerState.sem = semKey;
+        renderTrackExplorerContent(targetId);
+    }
+
+    function renderTrackExplorerContent(targetId) {
+        const box = document.getElementById(targetId);
+        if (!box) return;
+
+        const tKey = explorerState.track;
+        const sKey = explorerState.sem;
+        const trackObj = coursesData[tKey] || coursesData.chem_bio;
+        const semCourses = trackObj[sKey] || [];
+
+        const semHours = semCourses.reduce((acc, c) => acc + c.credits, 0);
+        const totalTrackHours = specSemOrder.reduce((sum, sk) => {
+            return sum + (trackObj[sk] || []).reduce((a, c) => a + c.credits, 0);
+        }, 0);
+        const grandTotalHours = UNIFIED_PLAN_CREDITS + totalTrackHours;
+
+        let trackBtnsHtml = "";
+        Object.keys(trackLabels).forEach(k => {
+            const isActive = k === tKey;
+            trackBtnsHtml += `<button type="button" class="sem-pill ${isActive ? 'active' : ''}" onclick="selectExplorerTrack('${k}', '${targetId}')">${trackLabels[k]}</button>`;
+        });
+
+        let semTabsHtml = "";
+        specSemOrder.forEach(sk => {
+            const isActive = sk === sKey;
+            const hrs = (trackObj[sk] || []).reduce((a, c) => a + c.credits, 0);
+            semTabsHtml += `<button type="button" class="track-sem-tab ${isActive ? 'active' : ''}" onclick="selectExplorerSem('${sk}', '${targetId}')">${semLabels[sk]} (${hrs} س)</button>`;
+        });
+
+        let rowsHtml = "";
+        semCourses.forEach(c => {
+            rowsHtml += `
+                <tr>
+                    <td><strong>${c.code}</strong></td>
+                    <td>${c.name}</td>
+                    <td><strong>${c.credits}</strong> ساعات</td>
+                </tr>
+            `;
+        });
+
+        box.innerHTML = `
+            <div class="track-explorer-header">
+                <div class="track-explorer-title">
+                    <i class="fa-solid fa-graduation-cap"></i> استعراض مقررات المسارات التخصصية بالساعات
+                </div>
+                <button type="button" class="small-action-btn" style="margin-top:0;" onclick="toggleTrackExplorer('${targetId}')">إغلاق</button>
+            </div>
+            <div class="sem-pills" style="margin-bottom: 10px;">${trackBtnsHtml}</div>
+            <div class="track-sem-tabs">${semTabsHtml}</div>
+            <div class="track-summary-strip">
+                <span>المسار: <strong>${trackLabels[tKey]}</strong></span>
+                <span>مجموع ساعات ${semLabels[sKey]}: <strong>${semHours}</strong> ساعة</span>
+                <span>إجمالي المسار (ف3 - ف6): <strong>${totalTrackHours}</strong> ساعة + <strong>${UNIFIED_PLAN_CREDITS}</strong> توحيد المسارات = <strong>${grandTotalHours}</strong> ساعة</span>
+            </div>
+            <div class="table-responsive" style="margin-bottom: 0;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>الرمز</th>
+                            <th>اسم المقرر</th>
+                            <th>الساعات المعتمدة</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    // --- User Counter Logic ---
     async function initUserCounter() {
         const countEl = document.getElementById('usersCountValue');
         const localKey = 'altaawun_gpa_local_users_count';
+        const sessionFlag = 'altaawun_gpa_session_counted';
 
         let localCount = parseInt(localStorage.getItem(localKey) || '0', 10);
         if (isNaN(localCount) || localCount < 0) localCount = 0;
 
-        // Increment on every load/usage from any device
-        localCount += 1;
-        localStorage.setItem(localKey, String(localCount));
+        const isNewSession = !sessionStorage.getItem(sessionFlag);
+        if (isNewSession) {
+            localCount += 1;
+            localStorage.setItem(localKey, String(localCount));
+            sessionStorage.setItem(sessionFlag, '1');
+        }
         if (countEl) countEl.textContent = localCount.toLocaleString('ar-BH');
 
         try {
             const namespace = 'altaawun-school-gpa-bh';
             const key = 'users-counter';
-            const endpoint = `https://api.counterapi.dev/v1/${namespace}/${key}/up`;
+            const endpoint = isNewSession
+                ? `https://api.counterapi.dev/v1/${namespace}/${key}/up`
+                : `https://api.counterapi.dev/v1/${namespace}/${key}`;
 
             const res = await fetch(endpoint, { method: 'GET' });
             if (res.ok) {
@@ -29,3 +2566,1467 @@
             // Keep local counter gracefully if offline or blocked
         }
     }
+
+    initUserCounter();
+
+    function showSection(sectionId) {
+        document.querySelectorAll('.step-section').forEach(el => el.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+        if (sectionId === 'stepTrackSelection') {
+            refreshProgressionNotices();
+            renderTrackDiagnosticCard();
+        }
+    }
+
+    function openCalculatorFromIntro() {
+        document.getElementById('liveDashboard').style.display = "none";
+        showSection('step1');
+    }
+
+    function startUnifiedSemesters() {
+        const nameInput = document.getElementById('studentName').value.trim();
+        if (!nameInput) {
+            alert("الرجاء إدخال اسم الطالب الكامل للمتابعة.");
+            return;
+        }
+        state.name = nameInput;
+        state.group = document.getElementById('studentGroup').value;
+        state.currentSem = "sem1";
+        state.visitedSems.add("sem1");
+
+        document.getElementById('liveDashboard').style.display = "block";
+        showSection('step2');
+        renderSemesterView();
+    }
+
+    function proceedToSpecializedSemesters() {
+        const y1Passed = getPassedCreditsAcrossSemesters(["sem1", "sem2"]);
+        if (y1Passed < YEAR1_MIN_PASSED_FOR_YEAR2) {
+            const banner = document.getElementById('year1PartialNotice');
+            if (banner) {
+                banner.style.display = "block";
+                banner.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>لا يمكن المواصلة للسنة الثانية:</strong> لم تجتز <strong>${YEAR1_MIN_PASSED_FOR_YEAR2} ساعة</strong> من الفصل الأول والثاني من توحيد المسارات (المجتاز حالياً: <strong>${y1Passed}</strong> ساعة)، ويُعتبر الطالب <strong>جزئياً</strong> ولا ينتقل إلى السنة الثانية.`;
+                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+        }
+
+        state.track = document.getElementById('studentTrack').value;
+        state.trackSelected = true;
+        state.currentSem = "sem3";
+        state.visitedSems.add("sem3");
+        showSection('step2');
+        renderSemesterView();
+    }
+
+    function refreshProgressionNotices() {
+        const y1Box = document.getElementById('year1PartialNotice');
+        const progBox = document.getElementById('progressionBlockNotice');
+        const resitPartialBox = document.getElementById('resitPartialNotice');
+
+        if (y1Box) {
+            const y1Passed = getPassedCreditsAcrossSemesters(["sem1", "sem2"]);
+            if (y1Passed < YEAR1_MIN_PASSED_FOR_YEAR2) {
+                y1Box.style.display = "block";
+                y1Box.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>لا يمكن المواصلة للسنة الثانية:</strong> لم تجتز <strong>${YEAR1_MIN_PASSED_FOR_YEAR2} ساعة</strong> من الفصل الأول والثاني من توحيد المسارات (المجتاز حالياً: <strong>${y1Passed}</strong> ساعة)، ويُعتبر الطالب <strong>جزئياً</strong> ولا ينتقل إلى السنة الثانية.`;
+            } else {
+                y1Box.style.display = "none";
+            }
+        }
+
+        if (progBox) {
+            progBox.style.display = "none";
+        }
+
+        if (resitPartialBox) {
+            resitPartialBox.style.display = "none";
+        }
+    }
+
+    function showProgressionBlockBanner(messageHtml) {
+        const progBox = document.getElementById('progressionBlockNotice');
+        if (progBox) {
+            progBox.style.display = "block";
+            progBox.innerHTML = messageHtml;
+            progBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    function validateSemesterComplete(semKey) {
+        const courses = getEffectiveSemesterCourses(semKey);
+        const missing = [];
+
+        courses.forEach(c => {
+            if (c.isMovedOut) return;
+            const val = getEffectiveCourseGrade(semKey, c.code);
+            const inpEl = document.getElementById(`inp_${semKey}_${c.code}`);
+            if (val === undefined || val === null || val === "" || isNaN(val)) {
+                missing.push(c);
+                if (inpEl) inpEl.classList.add('input-missing');
+            } else if (inpEl) {
+                inpEl.classList.remove('input-missing');
+            }
+        });
+
+        const banner = document.getElementById('validationBanner');
+        if (missing.length > 0) {
+            const namesList = missing.map(c => `${c.name} (${c.code})`).join("، ");
+            if (banner) {
+                banner.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> لا يمكن الانتقال قبل إكمال إدخال درجات جميع مقررات الفصل الحالي. المقررات المتبقية (${missing.length}): ${namesList}`;
+                banner.style.display = "block";
+            }
+            const firstInp = document.getElementById(`inp_${semKey}_${missing[0].code}`);
+            if (firstInp) {
+                firstInp.focus();
+                firstInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return false;
+        }
+
+        if (banner) banner.style.display = "none";
+        return true;
+    }
+
+    function currentSemesterHasGrades() {
+        return Object.keys(state.grades[state.currentSem] || {}).length > 0;
+    }
+
+    function requestReturnConfirmation(targetSemKey, goToStep1 = false) {
+        const currentSemKey = state.currentSem;
+
+        if (!currentSemesterHasGrades()) {
+            executeReturnAction(targetSemKey, goToStep1, false);
+            return;
+        }
+
+        const currentLabel = semLabels[currentSemKey];
+        const targetLabel = goToStep1 ? "بيانات الطالب الأساسية" : semLabels[targetSemKey];
+
+        document.getElementById('confirmReturnText').innerHTML =
+            `لقد قمت بإدخال درجات في <strong>${currentLabel}</strong>. عند الرجوع إلى <strong>${targetLabel}</strong> سيتم <strong>تصفير الدرجات المدخلة</strong> في ${currentLabel}.<br>هل توافق على الرجوع وتصفير الدرجات؟`;
+
+        pendingReturnAction = () => executeReturnAction(targetSemKey, goToStep1, true);
+        document.getElementById('confirmReturnModal').classList.add('open');
+    }
+
+    function executeReturnAction(targetSemKey, goToStep1, shouldClearCurrent) {
+        if (shouldClearCurrent) {
+            state.grades[state.currentSem] = {};
+        }
+
+        if (goToStep1) {
+            document.getElementById('liveDashboard').style.display = "none";
+            updateDashboard();
+            showSection('step1');
+            return;
+        }
+
+        state.currentSem = targetSemKey;
+        state.visitedSems.add(targetSemKey);
+        showSection('step2');
+        renderSemesterView();
+    }
+
+    function closeConfirmReturnModal() {
+        pendingReturnAction = null;
+        document.getElementById('confirmReturnModal').classList.remove('open');
+    }
+
+    document.getElementById('confirmReturnYesBtn').addEventListener('click', function () {
+        const action = pendingReturnAction;
+        closeConfirmReturnModal();
+        if (typeof action === 'function') {
+            action();
+        }
+    });
+
+    function isEndOfAcademicYear(semKey) {
+        return Boolean(resitEligibilityRules[semKey]);
+    }
+
+    function getPassedCreditsAcrossSemesters(semList) {
+        let sum = 0;
+        semList.forEach(sKey => {
+            const idx = semOrder.indexOf(sKey);
+            if (idx >= 2 && !state.trackSelected) return;
+            sum += computeSemesterMetrics(sKey).passedCredits;
+        });
+        return sum;
+    }
+
+    function getAllFailedCoursesSem1ToSem6() {
+        const failedList = [];
+
+        semOrder.forEach((sKey, idx) => {
+            if (idx >= 2 && !state.trackSelected) return;
+            const courses = getEffectiveSemesterCourses(sKey);
+            courses.forEach(c => {
+                if (c.isMovedOut) return;
+                const baseGrade = state.grades[sKey][c.code];
+                const effGrade = getEffectiveCourseGrade(sKey, c.code);
+                if (effGrade !== undefined && !isNaN(effGrade) && effGrade < 50) {
+                    failedList.push({
+                        semKey: sKey,
+                        semLabel: semLabels[sKey],
+                        code: c.code,
+                        name: c.name,
+                        credits: c.credits,
+                        origGrade: baseGrade,
+                        currentEffGrade: effGrade
+                    });
+                }
+            });
+        });
+        return failedList;
+    }
+
+    function getEffectiveCourseGrade(semKey, code) {
+        const key = `${semKey}_${code}`;
+        if (state.resitSelections[key] && state.resitGrades[key] !== undefined && !isNaN(state.resitGrades[key])) {
+            return state.resitGrades[key];
+        }
+        return state.grades[semKey][code];
+    }
+
+    function getSelectedResitCreditsForYear(afterSemKey) {
+        const failed = getAllFailedCoursesSem1ToSem6();
+        let total = 0;
+        failed.forEach(item => {
+            const key = `${item.semKey}_${item.code}`;
+            if (state.resitSelections[key]) {
+                total += item.credits;
+            }
+        });
+        return total;
+    }
+
+    // --- Compute Resit Semester GPA ---
+    function computeResitSessionMetrics(yearSemKey) {
+        let weightedSum = 0;
+        let totalCredits = 0;
+        let passedCredits = 0;
+        let failedCredits = 0;
+        let count = 0;
+
+        semOrder.forEach((sKey, idx) => {
+            if (idx >= 2 && !state.trackSelected) return;
+            const courses = getEffectiveSemesterCourses(sKey);
+            courses.forEach(c => {
+                if (c.isMovedOut) return;
+                const key = `${sKey}_${c.code}`;
+                const attemptYear = state.resitAttemptYear[key];
+                const isSelectedNow = state.resitContext && state.resitContext.afterSem === yearSemKey && state.resitSelections[key];
+                const belongsToThisYear = attemptYear === yearSemKey || isSelectedNow;
+
+                if (belongsToThisYear && state.resitSelections[key]) {
+                    const g = state.resitGrades[key];
+                    if (g !== undefined && !isNaN(g)) {
+                        totalCredits += c.credits;
+                        weightedSum += g * c.credits;
+                        count += 1;
+                        if (g >= 50) {
+                            passedCredits += c.credits;
+                        } else {
+                            failedCredits += c.credits;
+                        }
+                    }
+                }
+            });
+        });
+
+        const pct = totalCredits > 0 ? (weightedSum / totalCredits) : 0;
+        return {
+            pct,
+            pctFormatted: pct.toFixed(1),
+            totalCredits,
+            passedCredits,
+            failedCredits,
+            count,
+            rating: totalCredits > 0 ? getRatingInfo(pct).short : "-"
+        };
+    }
+
+    function updateResitGpaCard(afterSemKey) {
+        const m = computeResitSessionMetrics(afterSemKey);
+        const pctEl = document.getElementById('resitSemPctVal');
+        const subEl = document.getElementById('resitSemRatingVal');
+        if (pctEl) {
+            pctEl.textContent = `${m.pctFormatted}%`;
+        }
+        if (subEl) {
+            subEl.textContent = `التقدير: ${m.rating} | الساعات المرصودة: ${m.totalCredits} ساعة (مجتازة: ${m.passedCredits} | غير مجتازة: ${m.failedCredits})`;
+        }
+    }
+
+    function updateResitCapUI(afterSemKey) {
+        const rule = resitEligibilityRules[afterSemKey];
+        if (!rule) return;
+
+        const selectedCr = getSelectedResitCreditsForYear(afterSemKey);
+        const cap = rule.maxResitCredits;
+        const trackerEl = document.getElementById('resitCapTracker');
+        const warnEl = document.getElementById('resitCapWarning');
+
+        if (trackerEl) {
+            trackerEl.innerHTML =
+                `<span><i class="fa-solid fa-layer-group"></i> الساعات المحددة للدور الثاني (${rule.yearLabel}): <strong>${selectedCr}</strong> / <strong>${cap}</strong> ساعة</span>` +
+                `<span>المتبقي للتقديم: <strong>${Math.max(0, cap - selectedCr)}</strong> ساعة</span>`;
+        }
+
+        if (warnEl) {
+            if (selectedCr > cap) {
+                warnEl.style.display = "block";
+                warnEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> تجاوزت الحد الأقصى المسموح في ${rule.yearLabel} (<strong>${cap} ساعة</strong>). يرجى إلغاء تحديد بعض المقررات.`;
+            } else {
+                warnEl.style.display = "none";
+            }
+        }
+        updateResitGpaCard(afterSemKey);
+    }
+
+    function maybeProceedWithEndOfYearResit(afterSemKey, nextAction, backAction) {
+        if (!isEndOfAcademicYear(afterSemKey)) {
+            nextAction();
+            return;
+        }
+
+        const failed = getAllFailedCoursesSem1ToSem6();
+        if (failed.length === 0) {
+            nextAction();
+            return;
+        }
+
+        const rule = resitEligibilityRules[afterSemKey];
+        const passedCreditsInScope = getPassedCreditsAcrossSemesters(rule.sems);
+        const isEligibleForResit = passedCreditsInScope >= rule.minPassedCredits;
+
+        let runningCap = 0;
+        failed.forEach(item => {
+            const key = `${item.semKey}_${item.code}`;
+            if (state.resitSelections[key]) {
+                if (runningCap + item.credits <= rule.maxResitCredits) {
+                    runningCap += item.credits;
+                } else {
+                    state.resitSelections[key] = false;
+                    delete state.resitGrades[key];
+                    delete state.resitAttemptYear[key];
+                }
+            }
+        });
+
+        state.resitContext = {
+            afterSem: afterSemKey,
+            nextAction,
+            backAction
+        };
+
+        document.getElementById('resitHeading').innerHTML =
+            `<i class="fa-solid fa-rotate"></i> الدور الثاني — ${academicYearLabels[afterSemKey]}`;
+
+        const eligibleSec = document.getElementById('resitEligibleSection');
+        const ineligibleSec = document.getElementById('resitIneligibleSection');
+        const resitPartialBox = document.getElementById('resitPartialNotice');
+        const tbody = document.getElementById('resitTableBody');
+
+        if (resitPartialBox) {
+            if (afterSemKey === "sem2" && passedCreditsInScope < YEAR1_MIN_PASSED_FOR_YEAR2) {
+                resitPartialBox.style.display = "block";
+                resitPartialBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>توضيح (السنة الأولى):</strong> لم تجتز <strong>${YEAR1_MIN_PASSED_FOR_YEAR2} ساعة</strong> من الفصل الأول والثاني من توحيد المسارات (المجتاز حالياً: <strong>${passedCreditsInScope}</strong> ساعة)، فيُعتبر الطالب <strong>جزئياً</strong> ولا يمكنه المواصلة للسنة الثانية.`;
+            } else if (afterSemKey === "sem4" && passedCreditsInScope < YEAR2_MIN_PASSED_FOR_YEAR3) {
+                resitPartialBox.style.display = "block";
+                resitPartialBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <strong>توضيح (السنة الثانية):</strong> لم تجتز <strong>${YEAR2_MIN_PASSED_FOR_YEAR3} ساعة</strong> من مجموع الفصول الأول إلى الرابع (المجتاز حالياً: <strong>${passedCreditsInScope}</strong> ساعة)، فيُعتبر الطالب <strong>جزئياً</strong> ولا يمكنه المواصلة للسنة الثالثة.`;
+            } else {
+                resitPartialBox.style.display = "none";
+            }
+        }
+
+        if (!isEligibleForResit) {
+            eligibleSec.style.display = "none";
+            tbody.innerHTML = "";
+            ineligibleSec.style.display = "block";
+            document.getElementById('resitIneligibleDesc').innerHTML =
+                `<i class="fa-solid fa-lock"></i> <strong>لا يحق لك تقديم الدور الثاني في ${rule.yearLabel}:</strong><br>` +
+                `يشترط لدخول الدور الثاني في نهاية ${rule.yearLabel} اجتياز <strong>${rule.minPassedCredits} ساعة معتمدة</strong> على الأقل ${rule.scopeText}.<br>` +
+                `عدد الساعات المعتمدة المجتازة حالياً ${rule.scopeText}: <strong>${passedCreditsInScope} ساعة معتمدة</strong>، ولذلك لا يظهر لك الدور الثاني ويمكنك المتابعة.`;
+
+            showSection('stepResit');
+            updateDashboard();
+            return;
+        }
+
+        eligibleSec.style.display = "block";
+        ineligibleSec.style.display = "none";
+
+        tbody.innerHTML = "";
+
+        failed.forEach(item => {
+            const key = `${item.semKey}_${item.code}`;
+            const isChecked = Boolean(state.resitSelections[key]);
+            const resitVal = state.resitGrades[key] !== undefined ? state.resitGrades[key] : "";
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="text-align: center;">
+                    <input type="checkbox" class="resit-check" ${isChecked ? "checked" : ""}
+                           onchange="toggleResitSelection('${afterSemKey}', '${item.semKey}', '${item.code}', ${item.credits}, this)">
+                </td>
+                <td><strong>${item.code}</strong></td>
+                <td>${item.name}</td>
+                <td>${item.semLabel}</td>
+                <td>${item.credits}</td>
+                <td><span class="badge badge-fail">${item.origGrade}</span></td>
+                <td>
+                    <input type="number" id="resit_inp_${key}" class="grade-input" inputmode="decimal" min="0" max="100" step="0.5"
+                           value="${resitVal}" placeholder="0-100" ${isChecked ? "" : "disabled"}
+                           onkeydown="blockNegativeKey(event)"
+                           oninput="handleResitGradeInput('${afterSemKey}', '${item.semKey}', '${item.code}', this)">
+                    <div id="resit_err_${key}" class="error-msg">يجب أن لا تتجاوز العلامة 100</div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        updateResitCapUI(afterSemKey);
+        showSection('stepResit');
+        updateDashboard();
+    }
+
+    function skipIneligibleResitAndContinue() {
+        if (state.resitContext) {
+            const nextFn = state.resitContext.nextAction;
+            state.resitContext = null;
+            nextFn();
+        }
+    }
+
+    function toggleResitSelection(afterSemKey, semKey, code, credits, checkboxEl) {
+        const key = `${semKey}_${code}`;
+        const rule = resitEligibilityRules[afterSemKey];
+        const cap = rule ? rule.maxResitCredits : 12;
+
+        if (checkboxEl.checked) {
+            const currentSelected = getSelectedResitCreditsForYear(afterSemKey);
+            if (currentSelected + credits > cap) {
+                checkboxEl.checked = false;
+                const warnEl = document.getElementById('resitCapWarning');
+                if (warnEl) {
+                    warnEl.style.display = "block";
+                    warnEl.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> يحق لك تقديم <strong>${cap} ساعة فقط</strong> كحد أقصى في الدور الثاني لـ${rule.yearLabel} (المحدد حالياً: <strong>${currentSelected}</strong> ساعة، والمقرر المختار: <strong>${credits}</strong> ساعات).`;
+                }
+                return;
+            }
+        }
+
+        const checked = checkboxEl.checked;
+        state.resitSelections[key] = checked;
+        if (checked) {
+            state.resitAttemptYear[key] = afterSemKey;
+        } else {
+            delete state.resitAttemptYear[key];
+        }
+
+        const inp = document.getElementById(`resit_inp_${key}`);
+        if (inp) {
+            inp.disabled = !checked;
+            if (!checked) {
+                delete state.resitGrades[key];
+                inp.value = "";
+            } else {
+                inp.focus();
+            }
+        }
+        updateResitCapUI(afterSemKey);
+        updateDashboard();
+    }
+
+    function handleResitGradeInput(afterSemKey, semKey, code, inputEl) {
+        const key = `${semKey}_${code}`;
+        const errEl = document.getElementById(`resit_err_${key}`);
+        let raw = inputEl.value;
+
+        if (raw.includes('-')) {
+            raw = raw.replace(/-/g, '');
+            inputEl.value = raw;
+        }
+
+        if (raw === "") {
+            errEl.style.display = "none";
+            delete state.resitGrades[key];
+            updateResitGpaCard(afterSemKey);
+            updateDashboard();
+            return;
+        }
+
+        let num = parseFloat(raw);
+        if (isNaN(num) || num < 0) {
+            num = 0;
+            inputEl.value = "0";
+            errEl.style.display = "none";
+        } else if (num > 100) {
+            errEl.style.display = "block";
+            num = 100;
+            inputEl.value = "100";
+        } else {
+            errEl.style.display = "none";
+        }
+
+        state.resitGrades[key] = num;
+        state.resitAttemptYear[key] = afterSemKey;
+        updateResitGpaCard(afterSemKey);
+        updateDashboard();
+    }
+
+    function continueAfterResit() {
+        if (state.resitContext) {
+            const afterSemKey = state.resitContext.afterSem;
+            const rule = resitEligibilityRules[afterSemKey];
+            const selectedCr = getSelectedResitCreditsForYear(afterSemKey);
+
+            if (rule && selectedCr > rule.maxResitCredits) {
+                alert(`يحق لك تقديم ${rule.maxResitCredits} ساعة فقط كحد أقصى في الدور الثاني لـ${rule.yearLabel}.`);
+                return;
+            }
+
+            const failed = getAllFailedCoursesSem1ToSem6();
+            for (const item of failed) {
+                const key = `${item.semKey}_${item.code}`;
+                if (state.resitSelections[key]) {
+                    const g = state.resitGrades[key];
+                    if (g === undefined || g === null || g === "" || isNaN(g)) {
+                        alert(`يرجى إدخال درجة الدور الثاني للمقرر المحدد (${item.code} - ${item.name}) أو إلغاء تحديده.`);
+                        const inp = document.getElementById(`resit_inp_${key}`);
+                        if (inp) inp.focus();
+                        return;
+                    }
+                    state.resitAttemptYear[key] = afterSemKey;
+                }
+            }
+            const nextFn = state.resitContext.nextAction;
+            state.resitContext = null;
+            nextFn();
+        }
+    }
+
+    function backFromResit() {
+        if (state.resitContext && typeof state.resitContext.backAction === 'function') {
+            const backFn = state.resitContext.backAction;
+            state.resitContext = null;
+            backFn();
+        } else {
+            showSection('step2');
+            renderSemesterView();
+        }
+    }
+
+    function collectFailedCourses() {
+        const failed = [];
+        semOrder.forEach(sKey => {
+            const courses = getEffectiveSemesterCourses(sKey);
+            courses.forEach(c => {
+                if (c.isMovedOut) return;
+                const g = getEffectiveCourseGrade(sKey, c.code);
+                if (g !== undefined && !isNaN(g) && g < 50) {
+                    failed.push({
+                        semLabel: semLabels[sKey],
+                        code: c.code,
+                        name: c.name,
+                        credits: c.credits,
+                        grade: g
+                    });
+                }
+            });
+        });
+        return failed;
+    }
+
+    function canAdvanceToYear2() {
+        return getPassedCreditsAcrossSemesters(["sem1", "sem2"]) >= YEAR1_MIN_PASSED_FOR_YEAR2;
+    }
+
+    function canAdvanceToYear3() {
+        return getPassedCreditsAcrossSemesters(["sem1", "sem2", "sem3", "sem4"]) >= YEAR2_MIN_PASSED_FOR_YEAR3;
+    }
+
+    function attemptOpenFinalReport() {
+        const cumM = computeCumulativeMetrics();
+        const failedCourses = collectFailedCourses();
+
+        if (cumM.totalPassedCredits < TOTAL_PLAN_CREDITS || failedCourses.length > 0) {
+            const missingCr = Math.max(0, TOTAL_PLAN_CREDITS - cumM.totalPassedCredits);
+            let msg = `<i class="fa-solid fa-circle-xmark"></i> <strong>لا يمكن عرض التقرير النهائي حالياً:</strong><br>`;
+            msg += `يجب اجتياز <strong>${TOTAL_PLAN_CREDITS} ساعة معتمدة</strong> كاملة واجتياز جميع مقررات الرسوب (المجتاز حالياً: <strong>${cumM.totalPassedCredits}</strong> ساعة، والمتبقي: <strong>${missingCr}</strong> ساعة).<br>`;
+
+            if (failedCourses.length > 0) {
+                const y3Rule = resitEligibilityRules.sem6;
+                if (cumM.totalPassedCredits >= y3Rule.minPassedCredits) {
+                    msg += `يرجى تقديم مقررات الرسوب واجتيازها في <strong>الدور الثاني للسنة الثالثة</strong> (بحد أقصى <strong>${y3Rule.maxResitCredits} ساعة</strong>) أولاً، وبعد اجتيازها سيظهر لك <strong>التقرير النهائي</strong>.`;
+                } else {
+                    msg += `يجب استكمال الساعات المطلوبة واجتياز مقررات الرسوب قبل ظهور <strong>التقرير النهائي</strong>.`;
+                }
+            } else {
+                msg += `يجب استكمال اجتياز كافة الساعات المطلوبة (<strong>${TOTAL_PLAN_CREDITS} ساعة</strong>) ليظهر لك <strong>التقرير النهائي</strong>.`;
+            }
+
+            showProgressionBlockBanner(msg);
+            return;
+        }
+
+        showFinalReport();
+    }
+
+    function navigateToSemester(semKey) {
+        const currentIdx = semOrder.indexOf(state.currentSem);
+        const targetIdx = semOrder.indexOf(semKey);
+
+        if (targetIdx > currentIdx) {
+            if (!validateSemesterComplete(state.currentSem)) return;
+
+            if (targetIdx >= 2 && !canAdvanceToYear2()) {
+                const y1Passed = getPassedCreditsAcrossSemesters(["sem1", "sem2"]);
+                showProgressionBlockBanner(`<i class="fa-solid fa-circle-xmark"></i> <strong>لا يمكن المواصلة للسنة الثانية:</strong> لم تجتز <strong>${YEAR1_MIN_PASSED_FOR_YEAR2} ساعة</strong> من الفصل الأول والثاني (المجتاز حالياً: <strong>${y1Passed}</strong> ساعة).`);
+                return;
+            }
+
+            if (targetIdx >= 4 && !canAdvanceToYear3()) {
+                const y2Passed = getPassedCreditsAcrossSemesters(["sem1", "sem2", "sem3", "sem4"]);
+                showProgressionBlockBanner(`<i class="fa-solid fa-circle-xmark"></i> <strong>لا يمكن المواصلة للسنة الثالثة:</strong> لم تجتز <strong>${YEAR2_MIN_PASSED_FOR_YEAR3} ساعة</strong> من مجموع الفصول الأول إلى الرابع (المجتاز حالياً: <strong>${y2Passed}</strong> ساعة).`);
+                return;
+            }
+
+            const prevSem = state.currentSem;
+            const goTarget = () => {
+                state.currentSem = semKey;
+                state.visitedSems.add(semKey);
+                showSection('step2');
+                renderSemesterView();
+            };
+            maybeProceedWithEndOfYearResit(prevSem, goTarget, () => {
+                showSection('step2');
+                renderSemesterView();
+            });
+        } else if (targetIdx < currentIdx) {
+            requestReturnConfirmation(semKey, false);
+        }
+    }
+
+    function handleNextStep() {
+        if (!validateSemesterComplete(state.currentSem)) return;
+
+        const idx = semOrder.indexOf(state.currentSem);
+        const curSem = state.currentSem;
+
+        if (curSem === "sem1") {
+            state.currentSem = "sem2";
+            state.visitedSems.add("sem2");
+            showSection('step2');
+            renderSemesterView();
+        } else if (curSem === "sem2") {
+            const afterYear1Resit = () => {
+                const y1Passed = getPassedCreditsAcrossSemesters(["sem1", "sem2"]);
+                if (y1Passed < YEAR1_MIN_PASSED_FOR_YEAR2) {
+                    showSection('step2');
+                    renderSemesterView();
+                    showProgressionBlockBanner(`<i class="fa-solid fa-circle-xmark"></i> <strong>لا يمكن المواصلة للسنة الثانية:</strong> لم تجتز <strong>${YEAR1_MIN_PASSED_FOR_YEAR2} ساعة</strong> من الفصل الأول والثاني من توحيد المسارات (المجتاز حالياً: <strong>${y1Passed}</strong> ساعة)، ويُعتبر الطالب <strong>جزئياً</strong> ولا ينتقل إلى السنة الثانية.`);
+                    return;
+                }
+                showSection('stepTrackSelection');
+            };
+            maybeProceedWithEndOfYearResit("sem2", afterYear1Resit, () => {
+                showSection('step2');
+                renderSemesterView();
+            });
+        } else if (curSem === "sem4") {
+            const afterYear2Resit = () => {
+                const y2Passed = getPassedCreditsAcrossSemesters(["sem1", "sem2", "sem3", "sem4"]);
+                if (y2Passed < YEAR2_MIN_PASSED_FOR_YEAR3) {
+                    showSection('step2');
+                    renderSemesterView();
+                    showProgressionBlockBanner(`<i class="fa-solid fa-circle-xmark"></i> <strong>لا يمكن المواصلة للسنة الثالثة:</strong> لم تجتز <strong>${YEAR2_MIN_PASSED_FOR_YEAR3} ساعة</strong> من مجموع الفصول الأول إلى الرابع (المجتاز حالياً: <strong>${y2Passed}</strong> ساعة)، ويُعتبر الطالب <strong>جزئياً</strong> ولا ينتقل إلى السنة الثالثة.`);
+                    return;
+                }
+                state.currentSem = "sem5";
+                state.visitedSems.add("sem5");
+                showSection('step2');
+                renderSemesterView();
+            };
+            maybeProceedWithEndOfYearResit("sem4", afterYear2Resit, () => {
+                showSection('step2');
+                renderSemesterView();
+            });
+        } else if (curSem === "sem6") {
+            const afterYear3Resit = () => attemptOpenFinalReport();
+            maybeProceedWithEndOfYearResit("sem6", afterYear3Resit, () => {
+                showSection('step2');
+                renderSemesterView();
+            });
+        } else if (idx < semOrder.length - 1) {
+            navigateToSemester(semOrder[idx + 1]);
+        }
+    }
+
+    function handlePrevStep() {
+        const idx = semOrder.indexOf(state.currentSem);
+        if (state.currentSem === "sem1") {
+            requestReturnConfirmation("sem1", true);
+        } else if (state.currentSem === "sem3") {
+            showSection('stepTrackSelection');
+        } else {
+            requestReturnConfirmation(semOrder[idx - 1], false);
+        }
+    }
+
+    function returnFromReportToSemesters() {
+        showSection('step2');
+        renderSemesterView();
+    }
+
+    function getBaseCourses(semKey) {
+        if (semKey === "sem1" || semKey === "sem2") {
+            return state.group === "A" ? coursesData.level1_A[semKey] : coursesData.level1_B[semKey];
+        }
+        return coursesData[state.track][semKey] || [];
+    }
+
+    function getEffectiveSemesterCourses(semKey) {
+        const base = getBaseCourses(semKey).map(c => {
+            const movedRecord = state.improvements.find(imp => imp.fromSem === semKey && imp.code === c.code);
+            return {
+                ...c,
+                isMovedOut: Boolean(movedRecord),
+                movedToSem: movedRecord ? movedRecord.toSem : null,
+                isImprovementHere: false,
+                isExtraHere: false,
+                fromSem: null
+            };
+        });
+
+        const addedImprovements = state.improvements
+            .filter(imp => imp.toSem === semKey)
+            .map(imp => ({
+                code: imp.code,
+                name: imp.name,
+                credits: imp.credits,
+                isMovedOut: false,
+                movedToSem: null,
+                isImprovementHere: true,
+                isExtraHere: false,
+                fromSem: imp.fromSem
+            }));
+
+        const addedExtras = state.extraCourses
+            .filter(ext => ext.toSem === semKey)
+            .map(ext => ({
+                code: ext.code,
+                name: ext.name,
+                credits: ext.credits,
+                isMovedOut: false,
+                movedToSem: null,
+                isImprovementHere: false,
+                isExtraHere: true,
+                fromSem: null
+            }));
+
+        return sortCoursesByCode([...base, ...addedImprovements, ...addedExtras]);
+    }
+
+    function renderSemNavPills() {
+        const container = document.getElementById('semNavPills');
+        container.innerHTML = "";
+        semOrder.forEach((sKey, idx) => {
+            const btn = document.createElement('button');
+            btn.type = "button";
+            btn.className = "sem-pill" + (state.currentSem === sKey ? " active" : "");
+            btn.textContent = `الفصل ${idx + 1}`;
+            const canAccess = state.visitedSems.has(sKey) && (idx < 2 || state.trackSelected);
+            btn.disabled = !canAccess;
+            btn.onclick = () => {
+                if (sKey !== state.currentSem) {
+                    navigateToSemester(sKey);
+                }
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function updateImprovementEligibilityUI() {
+        const improveBtn = document.getElementById('improveBtn');
+        const sem2Note = document.getElementById('sem2RuleNote');
+        if (!improveBtn || !sem2Note) return;
+
+        if (state.currentSem === "sem2") {
+            const sem1Passed = computeSemesterMetrics("sem1").passedCredits;
+            const allowed = sem1Passed >= SEM2_MIN_SEM1_CREDITS_FOR_IMPROVEMENT;
+            const allowedListStr = state.group === "A"
+                ? "فيز102، حيا102، قصد101"
+                : "وطن101، اجا102، أسر102، كيم102";
+
+            improveBtn.disabled = !allowed;
+            sem2Note.style.display = "block";
+            if (allowed) {
+                sem2Note.style.background = "#f0fdf4";
+                sem2Note.style.borderColor = "#86efac";
+                sem2Note.style.color = "#166534";
+                sem2Note.innerHTML = `<i class="fa-solid fa-circle-check"></i> يحق لك تقديم تحسين في الفصل الثاني (${allowedListStr}) لأنك اجتزت <strong>${sem1Passed}</strong> ساعة في الفصل الأول.`;
+            } else {
+                sem2Note.style.background = "#fffbeb";
+                sem2Note.style.borderColor = "#fcd34d";
+                sem2Note.style.color = "#92400e";
+                sem2Note.innerHTML = `<i class="fa-solid fa-lock"></i> لا يحق لك تقديم تحسين في الفصل الثاني حتى تجتاز <strong>24 ساعة</strong> على الأقل في الفصل الأول (المجتاز حالياً في الفصل الأول: <strong>${sem1Passed}</strong> ساعة).`;
+            }
+        } else {
+            improveBtn.disabled = false;
+            sem2Note.style.display = "none";
+        }
+    }
+
+    function renderSemesterView() {
+        const semKey = state.currentSem;
+        renderSemNavPills();
+
+        const banner = document.getElementById('validationBanner');
+        if (banner) banner.style.display = "none";
+
+        const progBox = document.getElementById('progressionBlockNotice');
+        if (progBox) progBox.style.display = "none";
+
+        document.getElementById('currentSemHeading').textContent = semLabels[semKey];
+        document.getElementById('trackBadge').textContent =
+            (semKey === "sem1" || semKey === "sem2")
+                ? `توحيد المسارات (${state.group === "A" ? "مجموعة أ" : "مجموعة ب"})`
+                : trackLabels[state.track];
+
+        const impWrapper = document.getElementById('improvementSectionWrapper');
+        document.getElementById('improveBox').classList.remove('open');
+        document.getElementById('extraCourseBox').classList.remove('open');
+
+        if (semKey !== "sem1") {
+            impWrapper.style.display = "block";
+        } else {
+            impWrapper.style.display = "none";
+        }
+
+        const nextBtn = document.getElementById('nextStepBtn');
+        if (semKey === "sem2") {
+            nextBtn.innerHTML = `حفظ واختيار المسار التخصصي <i class="fa-solid fa-arrow-left"></i>`;
+        } else if (semKey === "sem6") {
+            nextBtn.innerHTML = `عرض التقرير النهائي للمعدل <i class="fa-solid fa-square-poll-vertical"></i>`;
+        } else {
+            nextBtn.innerHTML = `حفظ والانتقال للفصل التالي <i class="fa-solid fa-arrow-left"></i>`;
+        }
+
+        const tbody = document.getElementById('coursesTableBody');
+        tbody.innerHTML = "";
+        const courses = getEffectiveSemesterCourses(semKey);
+
+        courses.forEach(course => {
+            const tr = document.createElement('tr');
+            if (course.isMovedOut) tr.className = "row-moved";
+            if (course.isImprovementHere) tr.className = "row-improved";
+
+            const savedVal = getEffectiveCourseGrade(semKey, course.code);
+            const displayVal = savedVal !== undefined ? savedVal : "";
+            const isResitApplied = Boolean(state.resitSelections[`${semKey}_${course.code}`] && state.resitGrades[`${semKey}_${course.code}`] !== undefined);
+            const inputId = `inp_${semKey}_${course.code}`;
+            const errId = `err_${semKey}_${course.code}`;
+            const badgeId = `bdg_${semKey}_${course.code}`;
+
+            let nameHtml = course.name;
+            if (course.isImprovementHere) {
+                nameHtml += ` <span class="badge badge-imp-tag">تحسين من ${semLabels[course.fromSem].split(' ')[1]}</span>`;
+                nameHtml += `<br><button type="button" class="small-action-btn" onclick="cancelImprovement('${course.code}', '${course.fromSem}', '${semKey}')"><i class="fa-solid fa-rotate-left"></i> إلغاء التحسين وإرجاع المقرر</button>`;
+            } else if (course.isExtraHere) {
+                nameHtml += ` <span class="badge badge-extra-tag">مقرر إضافي</span>`;
+                nameHtml += `<br><button type="button" class="small-action-btn" onclick="removeExtraCourse('${course.code}', '${semKey}')"><i class="fa-solid fa-trash"></i> حذف المقرر الإضافي</button>`;
+            }
+            if (isResitApplied) {
+                nameHtml += ` <span class="badge badge-resit-tag">دور ثاني</span>`;
+            }
+
+            let gradeCellHtml = "";
+            let statusCellHtml = "";
+
+            if (course.isMovedOut) {
+                gradeCellHtml = `<span style="color: var(--warning); font-weight: 700; font-size: 0.8rem;">نُقل للتحسين</span>`;
+                statusCellHtml = `<span class="badge badge-moved">نُقل إلى ${semLabels[course.movedToSem]} (غير محتسب)</span>`;
+            } else {
+                gradeCellHtml = `
+                    <input type="number" id="${inputId}" class="grade-input" inputmode="decimal" min="0" max="100" step="0.5"
+                           value="${displayVal}" placeholder="0-100"
+                           onkeydown="blockNegativeKey(event)"
+                           oninput="handleGradeInput('${semKey}', '${course.code}', this)">
+                    <div id="${errId}" class="error-msg">يجب أن لا تتجاوز العلامة 100</div>
+                `;
+                statusCellHtml = getRatingBadgeHtml(displayVal);
+            }
+
+            tr.innerHTML = `
+                <td><strong>${course.code}</strong></td>
+                <td>${nameHtml}</td>
+                <td>${course.credits}</td>
+                <td>${gradeCellHtml}</td>
+                <td id="${badgeId}">${statusCellHtml}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        updateDashboard();
+    }
+
+    function blockNegativeKey(e) {
+        if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+            e.preventDefault();
+        }
+    }
+
+    function handleGradeInput(semKey, code, inputEl) {
+        const errEl = document.getElementById(`err_${semKey}_${code}`);
+        const badgeEl = document.getElementById(`bdg_${semKey}_${code}`);
+        inputEl.classList.remove('input-missing');
+        let raw = inputEl.value;
+
+        if (raw.includes('-')) {
+            raw = raw.replace(/-/g, '');
+            inputEl.value = raw;
+        }
+
+        if (raw === "") {
+            errEl.style.display = "none";
+            delete state.grades[semKey][code];
+            delete state.resitGrades[`${semKey}_${code}`];
+            delete state.resitSelections[`${semKey}_${code}`];
+            delete state.resitAttemptYear[`${semKey}_${code}`];
+            badgeEl.innerHTML = getRatingBadgeHtml("");
+            updateDashboard();
+            return;
+        }
+
+        let num = parseFloat(raw);
+        if (isNaN(num) || num < 0) {
+            num = 0;
+            inputEl.value = "0";
+            errEl.style.display = "none";
+        } else if (num > 100) {
+            errEl.style.display = "block";
+            num = 100;
+            inputEl.value = "100";
+        } else {
+            errEl.style.display = "none";
+        }
+
+        state.grades[semKey][code] = num;
+        if (state.resitSelections[`${semKey}_${code}`] && state.resitGrades[`${semKey}_${code}`] !== undefined) {
+            state.resitGrades[`${semKey}_${code}`] = num;
+        }
+        badgeEl.innerHTML = getRatingBadgeHtml(num);
+        updateDashboard();
+    }
+
+    function getRatingInfo(score) {
+        if (score === "" || score === null || score === undefined || isNaN(score)) {
+            return { text: "لم ترصد", css: "badge-empty", short: "-" };
+        }
+        const n = parseFloat(score);
+        if (n >= 90) return { text: "مجتاز (ممتاز)", css: "badge-excellent", short: "ممتاز" };
+        if (n >= 80) return { text: "مجتاز (جيد جداً)", css: "badge-vgood", short: "جيد جداً" };
+        if (n >= 70) return { text: "مجتاز (جيد)", css: "badge-good", short: "جيد" };
+        if (n >= 60) return { text: "مجتاز (متوسط)", css: "badge-avg", short: "متوسط" };
+        if (n >= 50) return { text: "مجتاز (مقبول)", css: "badge-pass", short: "مقبول" };
+        return { text: "غير مجتاز / راسب", css: "badge-fail", short: "غير مجتاز" };
+    }
+
+    function getRatingBadgeHtml(score) {
+        const info = getRatingInfo(score);
+        return `<span class="badge ${info.css}">${info.text}</span>`;
+    }
+
+    function toggleImprovementBox() {
+        const box = document.getElementById('improveBox');
+        document.getElementById('extraCourseBox').classList.remove('open');
+        if (box.classList.contains('open')) {
+            box.classList.remove('open');
+            return;
+        }
+
+        if (state.currentSem === "sem2") {
+            const sem1Passed = computeSemesterMetrics("sem1").passedCredits;
+            if (sem1Passed < SEM2_MIN_SEM1_CREDITS_FOR_IMPROVEMENT) {
+                alert(`لا يحق لك تقديم تحسين في الفصل الثاني حتى تجتاز 24 ساعة في الفصل الأول (المجتاز حالياً: ${sem1Passed} ساعة).`);
+                return;
+            }
+        }
+
+        const allowedSourceSems = new Set(improvementAllowedSources[state.currentSem] || []);
+        const allowSpecialNationalInSem1Sem2 = state.trackSelected && (state.currentSem === "sem1" || state.currentSem === "sem2");
+        if (allowSpecialNationalInSem1Sem2) {
+            allowedSourceSems.add("sem1");
+            allowedSourceSems.add("sem2");
+        }
+
+        const selectEl = document.getElementById('improveCourseSelect');
+        selectEl.innerHTML = "";
+
+        let eligible = [];
+        allowedSourceSems.forEach(prevSem => {
+            const prevIdx = semOrder.indexOf(prevSem);
+            if (prevIdx >= 2 && !state.trackSelected) return;
+            const prevCourses = getBaseCourses(prevSem);
+            prevCourses.forEach(c => {
+                const normCode = normalizeArabicCode(c.code);
+
+                if (state.currentSem === "sem2" && prevSem === "sem1") {
+                    const groupSet = sem2AllowedImprovementCodes[state.group];
+                    const isAllowedSpecial = allowSpecialNationalInSem1Sem2 && specialNationalImprovementCodes.has(normCode);
+                    if ((!groupSet || !groupSet.has(normCode)) && !isAllowedSpecial) return;
+                }
+
+                if (allowSpecialNationalInSem1Sem2 && (state.currentSem === "sem1" || (state.currentSem === "sem2" && prevSem === "sem2"))) {
+                    if (!specialNationalImprovementCodes.has(normCode)) return;
+                }
+
+                const alreadyMoved = state.improvements.some(imp => imp.fromSem === prevSem && imp.code === c.code);
+                const prevGrade = getEffectiveCourseGrade(prevSem, c.code);
+                const isEligibleGrade = prevGrade !== undefined && !isNaN(prevGrade) && prevGrade >= 50 && prevGrade < 100;
+                if (!alreadyMoved && isEligibleGrade) {
+                    eligible.push({
+                        fromSem: prevSem,
+                        code: c.code,
+                        name: c.name,
+                        credits: c.credits,
+                        label: `${c.code} - ${c.name} (${semLabels[prevSem]}) - الدرجة الحالية: ${prevGrade}`
+                    });
+                }
+            });
+        });
+
+        eligible.sort((a, b) => normalizeArabicCode(a.code).localeCompare(normalizeArabicCode(b.code), 'ar'));
+
+        if (eligible.length === 0) {
+            alert("لا توجد مقررات متاحة للتحسين في هذا الفصل وفق الضوابط المحددة.");
+            return;
+        }
+
+        eligible.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = JSON.stringify({ fromSem: item.fromSem, code: item.code, name: item.name, credits: item.credits });
+            opt.textContent = item.label;
+            selectEl.appendChild(opt);
+        });
+
+        box.classList.add('open');
+    }
+
+    function confirmAddImprovement() {
+        const selectEl = document.getElementById('improveCourseSelect');
+        if (!selectEl.value) return;
+        const chosen = JSON.parse(selectEl.value);
+
+        const oldGrade = getEffectiveCourseGrade(chosen.fromSem, chosen.code);
+        delete state.grades[chosen.fromSem][chosen.code];
+        delete state.resitGrades[`${chosen.fromSem}_${chosen.code}`];
+        delete state.resitSelections[`${chosen.fromSem}_${chosen.code}`];
+        delete state.resitAttemptYear[`${chosen.fromSem}_${chosen.code}`];
+
+        state.improvements.push({
+            fromSem: chosen.fromSem,
+            toSem: state.currentSem,
+            code: chosen.code,
+            name: chosen.name,
+            credits: chosen.credits,
+            oldGrade: oldGrade
+        });
+
+        document.getElementById('improveBox').classList.remove('open');
+        renderSemesterView();
+    }
+
+    function cancelImprovement(code, fromSem, toSem) {
+        const idx = state.improvements.findIndex(imp => imp.code === code && imp.fromSem === fromSem && imp.toSem === toSem);
+        if (idx !== -1) {
+            const removed = state.improvements.splice(idx, 1)[0];
+            delete state.grades[toSem][code];
+            if (removed.oldGrade !== undefined) {
+                state.grades[fromSem][code] = removed.oldGrade;
+            }
+        }
+        renderSemesterView();
+    }
+
+    function toggleExtraCourseBox() {
+        const box = document.getElementById('extraCourseBox');
+        document.getElementById('improveBox').classList.remove('open');
+        if (box.classList.contains('open')) {
+            box.classList.remove('open');
+            return;
+        }
+        document.getElementById('extraCoursePreset').value = "";
+        document.getElementById('extraCodeInput').value = "";
+        document.getElementById('extraNameInput').value = "";
+        document.getElementById('extraCreditsInput').value = "2";
+        box.classList.add('open');
+    }
+
+    function fillExtraCoursePreset() {
+        const val = document.getElementById('extraCoursePreset').value;
+        if (!val) return;
+        const [code, name, credits] = val.split('|');
+        document.getElementById('extraCodeInput').value = code;
+        document.getElementById('extraNameInput').value = name;
+        document.getElementById('extraCreditsInput').value = credits;
+    }
+
+    function confirmAddExtraCourse() {
+        const code = document.getElementById('extraCodeInput').value.trim();
+        const name = document.getElementById('extraNameInput').value.trim();
+        const credits = parseInt(document.getElementById('extraCreditsInput').value, 10) || 2;
+
+        if (!code || !name) {
+            alert("يرجى إدخال رمز المقرر واسمه أو اختياره من القائمة.");
+            return;
+        }
+
+        const exists = getEffectiveSemesterCourses(state.currentSem).some(c => c.code === code && !c.isMovedOut);
+        if (exists) {
+            alert("هذا المقرر موجود بالفعل في الفصل الدراسي الحالي.");
+            return;
+        }
+
+        state.extraCourses.push({
+            toSem: state.currentSem,
+            code,
+            name,
+            credits
+        });
+
+        document.getElementById('extraCourseBox').classList.remove('open');
+        renderSemesterView();
+    }
+
+    function removeExtraCourse(code, semKey) {
+        state.extraCourses = state.extraCourses.filter(ext => !(ext.toSem === semKey && ext.code === code));
+        delete state.grades[semKey][code];
+        renderSemesterView();
+    }
+
+    function computeSemesterMetrics(semKey) {
+        const courses = getEffectiveSemesterCourses(semKey);
+        let weightedSum = 0;
+        let activeCredits = 0;
+        let passedCredits = 0;
+        let failedCredits = 0;
+
+        courses.forEach(c => {
+            if (c.isMovedOut) return;
+            const g = getEffectiveCourseGrade(semKey, c.code);
+            if (g !== undefined && !isNaN(g)) {
+                activeCredits += c.credits;
+                weightedSum += g * c.credits;
+                if (g >= 50) {
+                    passedCredits += c.credits;
+                } else {
+                    failedCredits += c.credits;
+                }
+            }
+        });
+
+        const pct = activeCredits > 0 ? (weightedSum / activeCredits) : 0;
+        return {
+            pct,
+            pctFormatted: pct.toFixed(1),
+            activeCredits,
+            passedCredits,
+            failedCredits,
+            weightedSum,
+            rating: activeCredits > 0 ? getRatingInfo(pct).short : "-"
+        };
+    }
+
+    function computeCumulativeMetrics() {
+        let totalWeighted = 0;
+        let totalActiveCredits = 0;
+        let totalPassedCredits = 0;
+        let totalFailedCredits = 0;
+
+        semOrder.forEach(sKey => {
+            const m = computeSemesterMetrics(sKey);
+            totalWeighted += m.weightedSum;
+            totalActiveCredits += m.activeCredits;
+            totalPassedCredits += m.passedCredits;
+            totalFailedCredits += m.failedCredits;
+        });
+
+        const cumPct = totalActiveCredits > 0 ? (totalWeighted / totalActiveCredits) : 0;
+        const remainingCredits = Math.max(0, TOTAL_PLAN_CREDITS - totalPassedCredits);
+
+        return {
+            cumPct,
+            cumPctFormatted: cumPct.toFixed(1),
+            totalActiveCredits,
+            totalPassedCredits,
+            totalFailedCredits,
+            remainingCredits,
+            rating: totalActiveCredits > 0 ? getRatingInfo(cumPct).short : "-"
+        };
+    }
+
+    function updateDashboard() {
+        const semM = computeSemesterMetrics(state.currentSem);
+        const cumM = computeCumulativeMetrics();
+
+        document.getElementById('dashSemPct').textContent = `${semM.pctFormatted}%`;
+        document.getElementById('dashSemRatingSub').textContent = `التقدير: ${semM.rating}`;
+        applyCircularGpaStyle('semGpaRing', semM.pct, semM.activeCredits > 0, 'dashSemRingLabel', 'dashSemTierBadge');
+
+        document.getElementById('dashCumPct').textContent = `${cumM.cumPctFormatted}%`;
+        document.getElementById('dashCumRatingSub').textContent = `التقدير العام: ${cumM.rating}`;
+        applyCircularGpaStyle('cumGpaRing', cumM.cumPct, cumM.totalActiveCredits > 0, 'dashCumRingLabel', 'dashCumTierBadge');
+
+        document.getElementById('dashOverallRating').textContent = cumM.rating;
+        document.getElementById('dashPassedCr').textContent = cumM.totalPassedCredits;
+        document.getElementById('dashFailedCr').textContent = cumM.totalFailedCredits;
+        document.getElementById('dashRemainingCr').textContent = cumM.remainingCredits;
+
+        updateImprovementEligibilityUI();
+    }
+
+    function renderFinalChart() {
+        const canvas = document.getElementById('gpaChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = 50;
+        const padRight = 24;
+        const padTop = 34;
+        const padBottom = 42;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        ctx.font = 'bold 11px Cairo, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        [0, 25, 50, 75, 100].forEach(val => {
+            const y = padTop + plotH - (val / 100) * plotH;
+            ctx.strokeStyle = val === 50 ? '#fca5a5' : '#e5e7eb';
+            ctx.lineWidth = val === 50 ? 1.5 : 1;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, y);
+            ctx.lineTo(width - padRight, y);
+            ctx.stroke();
+
+            ctx.fillStyle = '#6b7280';
+            ctx.fillText(`${val}%`, padLeft - 7, y);
+        });
+
+        let runningWeighted = 0;
+        let runningCredits = 0;
+
+        const semStats = semOrder.map((sKey) => {
+            const m = computeSemesterMetrics(sKey);
+            const active = m.activeCredits > 0;
+            if (active) {
+                runningWeighted += m.weightedSum;
+                runningCredits += m.activeCredits;
+            }
+            const cumVal = runningCredits > 0 ? parseFloat((runningWeighted / runningCredits).toFixed(1)) : null;
+
+            return {
+                label: semShortLabels[sKey],
+                semPct: active ? parseFloat(m.pctFormatted) : null,
+                cumPct: cumVal,
+                active
+            };
+        });
+
+        const barSlotW = plotW / semStats.length;
+        const barW = Math.min(46, barSlotW * 0.48);
+
+        const cumPoints = [];
+        semStats.forEach((st, idx) => {
+            const centerX = padLeft + barSlotW * idx + barSlotW / 2;
+            const valForBar = st.active ? st.semPct : 0;
+            const barH = (valForBar / 100) * plotH;
+            const y = padTop + plotH - barH;
+
+            const grad = ctx.createLinearGradient(0, y, 0, padTop + plotH);
+            grad.addColorStop(0, '#2d6a4f');
+            grad.addColorStop(1, '#52b788');
+
+            ctx.fillStyle = st.active ? grad : '#e2e8f0';
+            ctx.beginPath();
+            ctx.roundRect(centerX - barW / 2, y, barW, Math.max(barH, 2), [6, 6, 0, 0]);
+            ctx.fill();
+
+            ctx.fillStyle = '#1b4332';
+            ctx.font = 'bold 10.5px Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(st.active ? `ف:${st.semPct.toFixed(1)}%` : '-', centerX, Math.max(padTop - 12, y - 10));
+
+            ctx.fillStyle = '#374151';
+            ctx.font = 'bold 11px Cairo, sans-serif';
+            ctx.fillText(st.label, centerX, padTop + plotH + 16);
+
+            if (st.active && st.cumPct !== null) {
+                const cumY = padTop + plotH - (st.cumPct / 100) * plotH;
+                cumPoints.push({ x: centerX, y: cumY, val: st.cumPct, barTopY: y });
+            }
+        });
+
+        if (cumPoints.length > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            cumPoints.forEach((pt, i) => {
+                if (i === 0) ctx.moveTo(pt.x, pt.y);
+                else ctx.lineTo(pt.x, pt.y);
+            });
+            ctx.stroke();
+
+            cumPoints.forEach((pt) => {
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0369a1';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                const nearTop = Math.abs(pt.y - pt.barTopY) < 22;
+                const badgeY = nearTop ? Math.min(padTop + plotH - 12, pt.y + 15) : Math.max(padTop + 10, pt.y - 14);
+                const labelTxt = `ت:${pt.val.toFixed(1)}%`;
+
+                ctx.font = 'bold 10px Cairo, sans-serif';
+                const textW = ctx.measureText(labelTxt).width + 8;
+
+                ctx.fillStyle = '#e0f2fe';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(pt.x - textW / 2, badgeY - 8, textW, 16, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0369a1';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labelTxt, pt.x, badgeY);
+            });
+            ctx.restore();
+        }
+    }
+
+    function showFinalReport() {
+        showSection('step3');
+        const cumM = computeCumulativeMetrics();
+        let html = `
+            <div style="margin-bottom: 10px; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">
+                <strong>اسم الطالب:</strong> ${state.name}<br>
+                <strong>المسار التخصصي:</strong> ${trackLabels[state.track]}
+            </div>
+        `;
+
+        semOrder.forEach(sKey => {
+            const m = computeSemesterMetrics(sKey);
+            if (m.activeCredits > 0) {
+                html += `
+                    <div style="margin-bottom: 6px;">
+                        <strong>${semLabels[sKey]}:</strong>
+                        المعدل الفصلي <span style="color: var(--primary); font-weight: 800;">${m.pctFormatted}%</span> (${m.rating})
+                        | مجتازة: ${m.passedCredits} ساعة | غير مجتازة: ${m.failedCredits} ساعة
+                    </div>
+                `;
+            }
+
+            if (resitEligibilityRules[sKey]) {
+                const resitM = computeResitSessionMetrics(sKey);
+                if (resitM.totalCredits > 0) {
+                    const rule = resitEligibilityRules[sKey];
+                    html += `
+                        <div style="margin-bottom: 6px; background: #fffbeb; border-right: 3px solid #f59e0b; padding: 5px 10px; border-radius: 6px;">
+                            <strong>المعدل الفصلي للدور الثاني (${rule.yearLabel}):</strong>
+                            <span style="color: #b45309; font-weight: 900;">${resitM.pctFormatted}%</span> (${resitM.rating})
+                            | الساعات المقدمة: ${resitM.totalCredits} ساعة (مجتازة: ${resitM.passedCredits} | غير مجتازة: ${resitM.failedCredits})
+                        </div>
+                    `;
+                }
+            }
+        });
+
+        html += `
+            <div style="margin-top: 12px; border-top: 2px solid var(--accent); background: #f1f8f5; padding: 12px; border-radius: 8px;">
+                <div style="font-size: 1.05rem; font-weight: 900; color: var(--primary);">
+                    المعدل التراكمي النهائي: ${cumM.cumPctFormatted}% (${cumM.rating})
+                </div>
+                <div><strong>إجمالي الساعات المجتازة:</strong> ${cumM.totalPassedCredits} ساعة (من أصل ${TOTAL_PLAN_CREDITS} ساعة)</div>
+                <div><strong>إجمالي الساعات غير المجتازة:</strong> ${cumM.totalFailedCredits} ساعة</div>
+                <div><strong>الساعات المتبقية للتخرج:</strong> ${cumM.remainingCredits} ساعة</div>
+            </div>
+        `;
+
+        document.getElementById('finalSummaryBox').innerHTML = html;
+        renderFinalChart();
+    }
+
+    function sendWhatsAppReport() {
+        const cumM = computeCumulativeMetrics();
+        let text = `📊 *تقرير حاسبة التعاون للمعدل الفصلي والتراكمي* 📊\n`;
+        text += `🏫 مدرسة التعاون الثانوية للبنين\n`;
+        text += `👤 الطالب: ${state.name}\n`;
+        text += `📚 المسار: ${trackLabels[state.track]}\n\n`;
+
+        semOrder.forEach(sKey => {
+            const m = computeSemesterMetrics(sKey);
+            if (m.activeCredits > 0) {
+                text += `📌 *${semLabels[sKey]}*:\n`;
+                text += `• المعدل الفصلي: ${m.pctFormatted}% (${m.rating})\n`;
+                text += `• الساعات المجتازة: ${m.passedCredits} | غير المجتازة: ${m.failedCredits}\n\n`;
+            }
+
+            if (resitEligibilityRules[sKey]) {
+                const resitM = computeResitSessionMetrics(sKey);
+                if (resitM.totalCredits > 0) {
+                    const rule = resitEligibilityRules[sKey];
+                    text += `🔄 *الدور الثاني (${rule.yearLabel})*:\n`;
+                    text += `• المعدل الفصلي للدور الثاني: ${resitM.pctFormatted}% (${resitM.rating})\n`;
+                    text += `• الساعات المقدمة: ${resitM.totalCredits} | مجتازة: ${resitM.passedCredits} | غير مجتازة: ${resitM.failedCredits}\n\n`;
+                }
+            }
+        });
+
+        text += `⭐ *المعدل التراكمي النهائي: ${cumM.cumPctFormatted}% (${cumM.rating})*\n`;
+        text += `✅ إجمالي الساعات المجتازة: ${cumM.totalPassedCredits} ساعة\n`;
+        text += `❌ إجمالي الساعات غير المجتازة: ${cumM.totalFailedCredits} ساعة\n`;
+        text += `⏳ الساعات المتبقية للتخرج: ${cumM.remainingCredits} ساعة\n\n`;
+        text += `إعداد المرشد الأكاديمي والمهني عبدالنبي منصور محمد آل سعيد\n`;
+        text += `مع تمنيات أعضاء مكتب الإرشاد الأكاديمي والمهني لك بالتوفيق والنجاح`;
+
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function resetAll() {
+        state = {
+            name: "",
+            group: "A",
+            track: "chem_bio",
+            trackSelected: false,
+            currentSem: "sem1",
+            visitedSems: new Set(["sem1"]),
+            grades: { sem1: {}, sem2: {}, sem3: {}, sem4: {}, sem5: {}, sem6: {} },
+            improvements: [],
+            extraCourses: [],
+            resitSelections: {},
+            resitGrades: {},
+            resitAttemptYear: {},
+            resitContext: null
+        };
+        document.getElementById('studentName').value = "";
+        document.getElementById('liveDashboard').style.display = "none";
+        showSection('stepIntro');
+    }
+</script>
+
+</body>
+</html>
