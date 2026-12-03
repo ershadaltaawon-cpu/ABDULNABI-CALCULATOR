@@ -6,7 +6,7 @@
     <title>حاسبة التعاون للمعدل الفصلي والتراكمي</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=2L7BXv1zWzzMsy_4YtmN3aWabwnGoAfh3DVo7Jr-8E3nlGBRg1viN332wzJIg6iRfcYhvJLkId2XEqmEILBvCIHMAhjj1QJH6NyVJgc4b2qCZJ19fj50RFQNcdh-Ow8IYxTZsO85moTkjMtW1YWjfFWVkTwzb3VY-D_bYqb0_IYpzkTonekchfckEowldcqRo10J3cg2cfOOa2irvfe4JXxB1NV1r9IFimKGgRPG34GmzMQK6T_lWFwiYApyAaXLf7S61hHQtAo5ZGY5bdj1mhWQsfqWd54SamQt8yTi2KLX6dTFCZOqST-xmclkdNGW" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVHhJTmNtVnpjRzl1YzJWZlpHRjBZUm8tQ2pBd016a3hNVGxsWldFNVlUTTJNamhtTURBd05qWXhZbUk1TURZMk5qTTVOVEEwWVRRMll6bG1NRGt6WTJaa05UWVNDaElHRVBqT2dvTkVHQUUmZmlsZW5hbWU9aW5kZXguaHRtbCZvcGk9MTAzMTM1MDUw"/><style>
         :root {
             --primary: #1b4332;
             --secondary: #2d6a4f;
@@ -2529,41 +2529,45 @@
         `;
     }
 
-    // --- User Counter Logic ---
+    // --- Unique Global User Counter Logic ---
     async function initUserCounter() {
         const countEl = document.getElementById('usersCountValue');
-        const localKey = 'altaawun_gpa_local_users_count';
-        const sessionFlag = 'altaawun_gpa_session_counted';
+        const uniqueUserFlag = 'altaawun_gpa_unique_user_counted_v1';
+        const cachedCountKey = 'altaawun_gpa_cached_global_count';
 
-        let localCount = parseInt(localStorage.getItem(localKey) || '0', 10);
-        if (isNaN(localCount) || localCount < 0) localCount = 0;
+        const isNewUniqueUser = !localStorage.getItem(uniqueUserFlag);
+        const cachedCount = parseInt(localStorage.getItem(cachedCountKey) || '0', 10);
 
-        const isNewSession = !sessionStorage.getItem(sessionFlag);
-        if (isNewSession) {
-            localCount += 1;
-            localStorage.setItem(localKey, String(localCount));
-            sessionStorage.setItem(sessionFlag, '1');
+        if (cachedCount > 0 && countEl) {
+            countEl.textContent = cachedCount.toLocaleString('ar-BH');
         }
-        if (countEl) countEl.textContent = localCount.toLocaleString('ar-BH');
+
+        const namespace = 'altaawun-school-gpa-bh';
+        const key = 'unique-users-total';
 
         try {
-            const namespace = 'altaawun-school-gpa-bh';
-            const key = 'users-counter';
-            const endpoint = isNewSession
+            const endpoint = isNewUniqueUser
                 ? `https://api.counterapi.dev/v1/${namespace}/${key}/up`
                 : `https://api.counterapi.dev/v1/${namespace}/${key}`;
 
-            const res = await fetch(endpoint, { method: 'GET' });
+            const res = await fetch(endpoint, { method: 'GET', cache: 'no-store' });
             if (res.ok) {
                 const data = await res.json();
                 if (typeof data.count === 'number') {
-                    const displayCount = Math.max(data.count, localCount);
-                    localStorage.setItem(localKey, String(displayCount));
-                    if (countEl) countEl.textContent = displayCount.toLocaleString('ar-BH');
+                    if (isNewUniqueUser) {
+                        localStorage.setItem(uniqueUserFlag, '1');
+                    }
+                    localStorage.setItem(cachedCountKey, String(data.count));
+                    if (countEl) {
+                        countEl.textContent = data.count.toLocaleString('ar-BH');
+                    }
                 }
             }
         } catch (_) {
-            // Keep local counter gracefully if offline or blocked
+            // في حال عدم توفر الإنترنت، عرض آخر رقم محفوظ أو 1 للمستخدم الجديد
+            if (countEl && (!cachedCount || cachedCount <= 0)) {
+                countEl.textContent = '1';
+            }
         }
     }
 
