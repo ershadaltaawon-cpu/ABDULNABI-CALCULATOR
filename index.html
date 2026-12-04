@@ -1348,10 +1348,10 @@
             <h1>حاسبة التعاون للمعدل الفصلي والتراكمي</h1>
             <p>مدرسة التعاون الثانوية للبنين - مملكة البحرين</p>
         </div>
-        <div class="users-counter-pill" id="usersCounterBadge">
+        <div class="users-counter-pill" id="usersCounterBadge" title="تقدير للمتصفحات التي حسبت معدلاً، وليس عدداً دقيقاً للطلاب. استخدام جهاز آخر أو مسح بيانات المتصفح قد يؤدي إلى العد مرة أخرى.">
             <i class="fa-solid fa-users"></i>
             <span>عدد مستخدمي الحاسبة:</span>
-            <strong id="usersCountValue">...</strong>
+            <strong id="usersCountValue" aria-live="polite">...</strong>
         </div>
     </header>
 
@@ -2530,44 +2530,107 @@
     }
 
     // --- User Counter Logic ---
-    async function initUserCounter() {
-        const countEl = document.getElementById('usersCountValue');
-        const localKey = 'altaawun_gpa_local_users_count';
-        const sessionFlag = 'altaawun_gpa_session_counted';
+    const userCounter = {
+        endpoint: 'https://countapi.mileshilliard.com/api/v1',
+        counterKey: 'ershadaltaawon-cpu-abdulnabi-calculator-unique-browsers-v2',
+        browserKey: 'altaawun_gpa_browser_counted_v2',
+        cacheKey: 'altaawun_gpa_confirmed_users_count_v2',
+        lockName: 'altaawun_gpa_user_counter_v2',
+        hasCalculated: false,
+        registrationTask: null,
+        requestId: 0
+    };
 
-        let localCount = parseInt(localStorage.getItem(localKey) || '0', 10);
-        if (isNaN(localCount) || localCount < 0) localCount = 0;
-
-        const isNewSession = !sessionStorage.getItem(sessionFlag);
-        if (isNewSession) {
-            localCount += 1;
-            localStorage.setItem(localKey, String(localCount));
-            sessionStorage.setItem(sessionFlag, '1');
+    function readCounterStorage(key) {
+        try {
+            return localStorage.getItem(key);
+        } catch (_) {
+            return null;
         }
-        if (countEl) countEl.textContent = localCount.toLocaleString('ar-BH');
+    }
+
+    function writeCounterStorage(key, value) {
+        try {
+            localStorage.setItem(key, value);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function displayUserCount(count) {
+        const countEl = document.getElementById('usersCountValue');
+        if (countEl) countEl.textContent = count === null ? 'غير متاح' : count.toLocaleString('ar-BH');
+    }
+
+    async function fetchUserCount(increment = false) {
+        const requestId = ++userCounter.requestId;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        try {
+            const operation = increment ? 'hit' : 'get';
+            const endpoint = `${userCounter.endpoint}/${operation}/${encodeURIComponent(userCounter.counterKey)}`;
+            const res = await fetch(endpoint, { method: 'GET', cache: 'no-store', signal: controller.signal });
+            const data = await res.json();
+            // A fresh key does not exist until the first calculation registers it.
+            const isNewCounter = !increment && res.status === 404 && data.error === 'Key not found';
+            if (!res.ok && !isNewCounter) return false;
+            const value = isNewCounter ? 0 : data.value;
+            const count = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value;
+            if (!Number.isSafeInteger(count) || count < 0) return false;
+            // An older page-load response must not overwrite a newer calculation response.
+            if (requestId === userCounter.requestId) {
+                writeCounterStorage(userCounter.cacheKey, String(count));
+                displayUserCount(count);
+            }
+            return true;
+        } catch (_) {
+            // Retain the last server-confirmed total; never invent a local increment.
+            return false;
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    async function initUserCounter() {
+        const cached = readCounterStorage(userCounter.cacheKey);
+        const count = cached === null || cached.trim() === '' ? NaN : Number(cached);
+        displayUserCount(Number.isSafeInteger(count) && count >= 0 ? count : null);
+        await fetchUserCount();
+    }
+
+    async function countCalculatorUser() {
+        userCounter.hasCalculated = true;
+        if (userCounter.registrationTask || navigator.onLine === false) return;
+
+        const register = async () => {
+            if (readCounterStorage(userCounter.browserKey)) return;
+            // Persist before sending: /hit is not idempotent. Keep "pending" on failure
+            // because the server may have counted a request whose response was lost.
+            // If persistent storage is blocked, skip counting rather than count every visit.
+            if (!writeCounterStorage(userCounter.browserKey, 'pending')) return;
+            if (await fetchUserCount(true)) {
+                writeCounterStorage(userCounter.browserKey, 'counted');
+            }
+        };
 
         try {
-            const namespace = 'altaawun-school-gpa-bh';
-            const key = 'users-counter';
-            const endpoint = isNewSession
-                ? `https://api.counterapi.dev/v1/${namespace}/${key}/up`
-                : `https://api.counterapi.dev/v1/${namespace}/${key}`;
-
-            const res = await fetch(endpoint, { method: 'GET' });
-            if (res.ok) {
-                const data = await res.json();
-                if (typeof data.count === 'number') {
-                    const displayCount = Math.max(data.count, localCount);
-                    localStorage.setItem(localKey, String(displayCount));
-                    if (countEl) countEl.textContent = displayCount.toLocaleString('ar-BH');
-                }
-            }
+            // Coordinate simultaneous calculations in tabs where Web Locks is supported.
+            userCounter.registrationTask = navigator.locks
+                ? navigator.locks.request(userCounter.lockName, register)
+                : register();
+            await userCounter.registrationTask;
         } catch (_) {
-            // Keep local counter gracefully if offline or blocked
+            // Statistics must never interrupt the calculator.
+        } finally {
+            userCounter.registrationTask = null;
         }
     }
 
     initUserCounter();
+    window.addEventListener('online', () => {
+        if (userCounter.hasCalculated) countCalculatorUser();
+    });
 
     function showSection(sectionId) {
         document.querySelectorAll('.step-section').forEach(el => el.classList.remove('active'));
@@ -3786,6 +3849,9 @@
         document.getElementById('dashRemainingCr').textContent = cumM.remainingCredits;
 
         updateImprovementEligibilityUI();
+        if (cumM.totalActiveCredits > 0 && Number.isFinite(cumM.cumPct)) {
+            countCalculatorUser();
+        }
     }
 
     function renderFinalChart() {
