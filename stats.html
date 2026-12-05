@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>إحصائيات مراحل الاستخدام - حاسبة التعاون</title>
+    <title>إحصائيات مراحل الاستخدام والتقييم - حاسبة التعاون</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #1b4332;
             --secondary: #2d6a4f;
             --accent: #52b788;
+            --star: #f59e0b;
             --bg: #f1f7f9;
             --card: #ffffff;
             --text: #1f2937;
@@ -93,6 +94,14 @@
             padding: 18px;
         }
 
+        .section-heading {
+            font-size: 1.02rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 10px;
+            margin-top: 6px;
+        }
+
         .stage-row {
             border: 1px solid var(--border);
             border-radius: 12px;
@@ -138,11 +147,16 @@
             transition: width 0.35s ease;
         }
 
+        .bar-fill.star-fill {
+            background: linear-gradient(90deg, #d97706, #f59e0b);
+        }
+
         .drop-off-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 12px;
-            margin-top: 16px;
+            margin-top: 14px;
+            margin-bottom: 18px;
         }
 
         .drop-card {
@@ -166,6 +180,49 @@
             color: var(--primary);
         }
 
+        .rating-summary-card {
+            background: #fffbeb;
+            border: 1.5px solid #fde68a;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .rating-avg-box {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .rating-avg-num {
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: #b45309;
+        }
+
+        .rating-avg-scale {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #78350f;
+        }
+
+        .rating-total-text {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #78350f;
+        }
+
+        .stars-visual {
+            color: var(--star);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
         @media (max-width: 560px) {
             .drop-off-grid {
                 grid-template-columns: 1fr;
@@ -177,13 +234,14 @@
 <div class="container">
     <header>
         <div>
-            <h1>إحصائيات مراحل الاستخدام (Funnel)</h1>
+            <h1>إحصائيات مراحل الاستخدام والتقييم</h1>
             <p>حاسبة التعاون للمعدل الفصلي والتراكمي</p>
         </div>
         <button type="button" class="refresh-btn" id="refreshBtn" onclick="loadStats()">تحديث</button>
     </header>
 
     <div class="content">
+        <div class="section-heading">مراحل الاستخدام (Funnel)</div>
         <div id="stagesContainer"></div>
 
         <div class="drop-off-grid">
@@ -196,6 +254,17 @@
                 <div class="val" id="finishedSem6NotReport">—</div>
             </div>
         </div>
+
+        <div class="section-heading">إحصائيات تقييم الحاسبة (5 نجوم = أعلى درجة)</div>
+        <div class="rating-summary-card">
+            <div class="rating-avg-box">
+                <span class="rating-avg-num" id="avgRatingValue">—</span>
+                <span class="rating-avg-scale">/ 5.0</span>
+                <span class="stars-visual" id="avgRatingStars">☆☆☆☆☆</span>
+            </div>
+            <div class="rating-total-text" id="totalRatingsValue">إجمالي التقييمات: —</div>
+        </div>
+        <div id="ratingsContainer"></div>
     </div>
 </div>
 
@@ -215,8 +284,16 @@
         { key: 'share', label: 'شارك عبر واتساب' }
     ];
 
-    async function fetchStageCount(stageKey) {
-        const url = `https://countapi.mileshilliard.com/api/v1/get/${encodeURIComponent(FUNNEL_PREFIX + stageKey)}`;
+    const RATING_STARS = [
+        { star: 5, key: 'rate_5', label: '5 نجوم (ممتاز - أعلى درجة)' },
+        { star: 4, key: 'rate_4', label: '4 نجوم (جيد جداً)' },
+        { star: 3, key: 'rate_3', label: '3 نجوم (جيد)' },
+        { star: 2, key: 'rate_2', label: 'نجمتان (مقبول)' },
+        { star: 1, key: 'rate_1', label: 'نجمة واحدة (ضعيف)' }
+    ];
+
+    async function fetchCounterKey(keySuffix) {
+        const url = `https://countapi.mileshilliard.com/api/v1/get/${encodeURIComponent(FUNNEL_PREFIX + keySuffix)}`;
         try {
             const res = await fetch(url, { cache: 'no-store' });
             if (res.status === 404) {
@@ -245,8 +322,26 @@
                 </div>
             </div>
         `).join('');
+
         document.getElementById('startedNotFinishedSem6').textContent = '—';
         document.getElementById('finishedSem6NotReport').textContent = '—';
+
+        const ratingsContainer = document.getElementById('ratingsContainer');
+        ratingsContainer.innerHTML = RATING_STARS.map(r => `
+            <div class="stage-row">
+                <div class="stage-top">
+                    <span class="stage-name"><span class="stars-visual">${'★'.repeat(r.star)}${'☆'.repeat(5 - r.star)}</span> ${r.label}</span>
+                    <span class="stage-metrics">... (0%)</span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill star-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('avgRatingValue').textContent = '—';
+        document.getElementById('avgRatingStars').textContent = '☆☆☆☆☆';
+        document.getElementById('totalRatingsValue').textContent = 'إجمالي التقييمات: ...';
     }
 
     async function loadStats() {
@@ -254,10 +349,14 @@
         btn.disabled = true;
         renderLoadingRows();
 
-        const results = await Promise.all(STAGES.map(st => fetchStageCount(st.key)));
+        const [stageResults, ratingResults] = await Promise.all([
+            Promise.all(STAGES.map(st => fetchCounterKey(st.key))),
+            Promise.all(RATING_STARS.map(r => fetchCounterKey(r.key)))
+        ]);
+
         const countMap = {};
         STAGES.forEach((st, idx) => {
-            countMap[st.key] = results[idx];
+            countMap[st.key] = stageResults[idx];
         });
 
         const visitVal = typeof countMap.visit === 'number' && countMap.visit > 0 ? countMap.visit : null;
@@ -308,6 +407,69 @@
             (typeof sem6Num === 'number' && typeof reportNum === 'number')
                 ? (sem6Num - reportNum).toLocaleString('ar-BH')
                 : '—';
+
+        // Render Ratings Breakdown
+        let totalRatings = 0;
+        let weightedStarSum = 0;
+        let hasAnyValidRating = false;
+
+        RATING_STARS.forEach((r, idx) => {
+            const c = ratingResults[idx];
+            if (typeof c === 'number') {
+                hasAnyValidRating = true;
+                totalRatings += c;
+                weightedStarSum += c * r.star;
+            }
+        });
+
+        const avgEl = document.getElementById('avgRatingValue');
+        const avgStarsEl = document.getElementById('avgRatingStars');
+        const totalRatingsEl = document.getElementById('totalRatingsValue');
+
+        if (!hasAnyValidRating) {
+            avgEl.textContent = '—';
+            avgStarsEl.textContent = '☆☆☆☆☆';
+            totalRatingsEl.textContent = 'إجمالي التقييمات: —';
+        } else {
+            const avg = totalRatings > 0 ? (weightedStarSum / totalRatings) : 0;
+            const filledStars = Math.round(avg);
+            avgEl.textContent = avg.toFixed(1);
+            avgStarsEl.textContent = `${'★'.repeat(filledStars)}${'☆'.repeat(5 - filledStars)}`;
+            totalRatingsEl.textContent = `إجمالي التقييمات: ${totalRatings.toLocaleString('ar-BH')}`;
+        }
+
+        const ratingsContainer = document.getElementById('ratingsContainer');
+        ratingsContainer.innerHTML = RATING_STARS.map((r, idx) => {
+            const val = ratingResults[idx];
+            if (val === null) {
+                return `
+                    <div class="stage-row">
+                        <div class="stage-top">
+                            <span class="stage-name"><span class="stars-visual">${'★'.repeat(r.star)}${'☆'.repeat(5 - r.star)}</span> ${r.label}</span>
+                            <span class="stage-metrics">—</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill star-fill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const pct = totalRatings > 0 ? Math.min(100, Math.max(0, (val / totalRatings) * 100)) : 0;
+            const pctText = totalRatings > 0 ? `${pct.toFixed(1)}%` : '0%';
+
+            return `
+                <div class="stage-row">
+                    <div class="stage-top">
+                        <span class="stage-name"><span class="stars-visual">${'★'.repeat(r.star)}${'☆'.repeat(5 - r.star)}</span> ${r.label}</span>
+                        <span class="stage-metrics">${val.toLocaleString('ar-BH')} (${pctText})</span>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill star-fill" style="width: ${pct.toFixed(1)}%;"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
 
         btn.disabled = false;
     }
