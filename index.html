@@ -1187,6 +1187,62 @@
             margin: 0 auto;
         }
 
+        /* 5-Star Rating Box in Final Report */
+        .rating-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .rating-title {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .stars-row {
+            display: inline-flex;
+            gap: 8px;
+            margin: 6px 0;
+            direction: ltr;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 1.9rem;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease;
+            padding: 2px 4px;
+        }
+
+        .star-btn:hover,
+        .star-btn.active {
+            color: #f59e0b;
+            transform: scale(1.08);
+        }
+
+        .rating-label-text {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #475569;
+            margin-top: 4px;
+            min-height: 22px;
+        }
+
+        .rating-error-text {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--danger);
+            margin-top: 6px;
+            display: none;
+        }
+
         .footer-note {
             text-align: center;
             font-size: 0.84rem;
@@ -1458,7 +1514,7 @@
                     <li><span class="guide-item-title">4. التحسين والمقررات الإضافية (الفصول 2 إلى 6):</span> يمكنك نقل مقرر ناجح (50 إلى 99.5) للتحسين وفق ضوابط الفصول (مع مراعاة شرط 24 ساعة في الفصل الأول للتحسين في الفصل الثاني واستثناء مقرري المواطنة 201 و301 وفق الضوابط)، أو إضافة مقرر إضافي / تعلم ذاتي مع إمكانية إلغاء أو حذف أي إضافة.</li>
                     <li><span class="guide-item-title">5. الدور الثاني وقيود الساعات والترفيع:</span> في نهاية السنة الأولى (بعد ف2، بحد أقصى 12 ساعة للدور الثاني وبشرط 24 ساعة مجتازة) والسنة الثانية (بعد ف4، بحد أقصى 12 ساعة وبشرط 68 ساعة مجتازة) والسنة الثالثة (بعد ف6، بحد أقصى 20 ساعة وبشرط 132 ساعة مجتازة)، يُطرح الدور الثاني للمستوفين مع حساب معدل فصلي للدور الثاني بعد كل سنة دراسية. كما يُشترط 36 ساعة للانتقال للسنة الثانية و80 ساعة للسنة الثالثة (وإلا يُعد الطالب جزئياً)، و156 ساعة مع خلو السجل من الرسوب لإظهار التقرير النهائي.</li>
                     <li><span class="guide-item-title">6. نقاط القوة والضعف، اقتراح المسار، ومستكشف المقررات بالساعات:</span> قبل اختيار المسار يعرض النظام نقاط القوة والضعف والمسار المقترح اعتماداً على متوسط المواد العلمية والتجارية والأدبية مع تأكيد أن القرار يعتمد على قدراتك وميولك والدرجات مقياس لقدراتك، كما يتيح زر «استعراض مقررات المسارات التخصصية بالساعات» تصفح مقررات الفصول 3 إلى 6 وساعاتها في أي وقت.</li>
-                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول ومعدل الدور الثاني والمعدل التراكمي والرسوم البيانية وزر «إرسال التقرير عبر واتساب».</li>
+                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول ومعدل الدور الثاني والمعدل التراكمي والرسوم البيانية وتقييم الحاسبة من 5 نجوم وزر «إرسال التقرير عبر واتساب».</li>
                 </ul>
             </div>
 
@@ -1773,6 +1829,21 @@
                 <div class="chart-canvas-wrap">
                     <canvas id="gpaChart" width="740" height="300"></canvas>
                 </div>
+            </div>
+
+            <div class="rating-box" id="calculatorRatingBox">
+                <div class="rating-title">
+                    <i class="fa-solid fa-star" style="color: #f59e0b;"></i> قيّم تجربتك مع الحاسبة قبل إرسال التقرير (5 نجوم = أعلى درجة)
+                </div>
+                <div class="stars-row" id="starsRow">
+                    <button type="button" class="star-btn" data-star="1" onclick="setCalculatorRating(1)" aria-label="نجمة 1">★</button>
+                    <button type="button" class="star-btn" data-star="2" onclick="setCalculatorRating(2)" aria-label="نجمتان 2">★</button>
+                    <button type="button" class="star-btn" data-star="3" onclick="setCalculatorRating(3)" aria-label="3 نجوم">★</button>
+                    <button type="button" class="star-btn" data-star="4" onclick="setCalculatorRating(4)" aria-label="4 نجوم">★</button>
+                    <button type="button" class="star-btn" data-star="5" onclick="setCalculatorRating(5)" aria-label="5 نجوم - أعلى درجة">★</button>
+                </div>
+                <div class="rating-label-text" id="ratingLabelText">لم يتم اختيار تقييم بعد (الحد الأدنى: نجمة واحدة)</div>
+                <div class="rating-error-text" id="ratingErrorText">يرجى اختيار تقييم من 1 إلى 5 نجوم أولاً ليتمكن من إرسال التقرير عبر واتساب.</div>
             </div>
 
             <button type="button" class="btn btn-whatsapp" onclick="sendWhatsAppReport()">
@@ -2215,6 +2286,40 @@
     };
 
     let pendingReturnAction = null;
+    let calculatorRating = 0;
+
+    const ratingDescriptions = {
+        1: "نجمة واحدة من 5 — ضعيف",
+        2: "نجمتان من 5 — مقبول",
+        3: "3 نجوم من 5 — جيد",
+        4: "4 نجوم من 5 — جيد جداً",
+        5: "5 نجوم من 5 — ممتاز (أعلى درجة)"
+    };
+
+    function renderCalculatorRatingUI() {
+        const btns = document.querySelectorAll('#starsRow .star-btn');
+        btns.forEach(btn => {
+            const val = parseInt(btn.getAttribute('data-star'), 10);
+            btn.classList.toggle('active', val <= calculatorRating);
+        });
+
+        const labelEl = document.getElementById('ratingLabelText');
+        if (labelEl) {
+            labelEl.textContent = calculatorRating > 0
+                ? ratingDescriptions[calculatorRating]
+                : "لم يتم اختيار تقييم بعد (الحد الأدنى: نجمة واحدة)";
+        }
+
+        const errEl = document.getElementById('ratingErrorText');
+        if (errEl && calculatorRating > 0) {
+            errEl.style.display = "none";
+        }
+    }
+
+    function setCalculatorRating(val) {
+        calculatorRating = val;
+        renderCalculatorRatingUI();
+    }
 
     // --- Circular GPA Color Tier Helper ---
     function getGpaColorTier(pct, hasActiveCourses) {
@@ -3953,6 +4058,7 @@
     function showFinalReport() {
         trackStage('report');
         showSection('step3');
+        renderCalculatorRatingUI();
         const cumM = computeCumulativeMetrics();
         let html = `
             <div style="margin-bottom: 10px; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px;">
@@ -4004,6 +4110,14 @@
     }
 
     function sendWhatsAppReport() {
+        if (!calculatorRating || calculatorRating < 1) {
+            const errEl = document.getElementById('ratingErrorText');
+            const boxEl = document.getElementById('calculatorRatingBox');
+            if (errEl) errEl.style.display = "block";
+            if (boxEl) boxEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
         const cumM = computeCumulativeMetrics();
         let text = `📊 *تقرير حاسبة التعاون للمعدل الفصلي والتراكمي* 📊\n`;
         text += `🏫 مدرسة التعاون الثانوية للبنين\n`;
@@ -4032,7 +4146,8 @@
         text += `⭐ *المعدل التراكمي النهائي: ${cumM.cumPctFormatted}% (${cumM.rating})*\n`;
         text += `✅ إجمالي الساعات المجتازة: ${cumM.totalPassedCredits} ساعة\n`;
         text += `❌ إجمالي الساعات غير المجتازة: ${cumM.totalFailedCredits} ساعة\n`;
-        text += `⏳ الساعات المتبقية للتخرج: ${cumM.remainingCredits} ساعة\n\n`;
+        text += `⏳ الساعات المتبقية للتخرج: ${cumM.remainingCredits} ساعة\n`;
+        text += `🌟 *تقييم الحاسبة:* ${'★'.repeat(calculatorRating)}${'☆'.repeat(5 - calculatorRating)} (${calculatorRating}/5)\n\n`;
         text += `إعداد المرشد الأكاديمي والمهني عبدالنبي منصور محمد آل سعيد\n`;
         text += `مع تمنيات أعضاء مكتب الإرشاد الأكاديمي والمهني لك بالتوفيق والنجاح`;
 
@@ -4056,6 +4171,8 @@
             resitAttemptYear: {},
             resitContext: null
         };
+        calculatorRating = 0;
+        renderCalculatorRatingUI();
         document.getElementById('studentName').value = "";
         document.getElementById('liveDashboard').style.display = "none";
         showSection('stepIntro');
