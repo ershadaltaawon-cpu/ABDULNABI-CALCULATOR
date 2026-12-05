@@ -4151,6 +4151,7 @@
         text += `إعداد المرشد الأكاديمي والمهني عبدالنبي منصور محمد آل سعيد\n`;
         text += `مع تمنيات أعضاء مكتب الإرشاد الأكاديمي والمهني لك بالتوفيق والنجاح`;
 
+        trackStage(`rate_${calculatorRating}`);
         trackStage('share');
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
