@@ -1162,7 +1162,7 @@
             width: 13px;
             height: 13px;
             border-radius: 3px;
-            background: linear-gradient(135deg, #2d6a4f, #52b788);
+            background: #94a3b8;
             display: inline-block;
         }
 
@@ -1170,8 +1170,19 @@
             width: 16px;
             height: 3px;
             border-radius: 2px;
-            background: #0369a1;
+            background: #1e293b;
             display: inline-block;
+        }
+
+        .tier-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 10px;
         }
 
         .chart-canvas-wrap {
@@ -1365,6 +1376,57 @@
             padding: 11px 10px;
         }
 
+        /* Quick cumulative GPA (from semester GPAs) */
+        .btn-quick {
+            background: linear-gradient(135deg, #0369a1, #0284c7);
+            box-shadow: 0 4px 12px rgba(3, 105, 161, 0.2);
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quick-table th,
+        .quick-table td {
+            text-align: center;
+        }
+
+        .quick-table th:first-child,
+        .quick-table td:first-child {
+            text-align: right;
+        }
+
+        .quick-table .grade-input.quick-hours {
+            width: 60px !important;
+        }
+
+        canvas#quickChart {
+            width: 100%;
+            height: 260px;
+            display: block;
+        }
+
+        .quick-status {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-align: center;
+            margin-top: 8px;
+            line-height: 1.7;
+        }
+
+        .quick-status:empty {
+            display: none;
+        }
+
+        .quick-cum {
+            font-weight: 900;
+            color: var(--primary);
+        }
+
         @media (max-width: 680px) {
             .circles-row {
                 grid-template-columns: 1fr;
@@ -1499,6 +1561,9 @@
             <button type="button" class="btn" onclick="openCalculatorFromIntro()">
                 الدخول إلى الحاسبة <i class="fa-solid fa-arrow-left"></i>
             </button>
+            <button type="button" class="btn btn-quick" onclick="openQuickGpa('stepIntro')">
+                <i class="fa-solid fa-bolt"></i> حساب التراكمي من المعدلات الفصلية مباشرة
+            </button>
         </div>
 
         <!-- Page 2: Usage Instructions (Optional Page) -->
@@ -1514,7 +1579,8 @@
                     <li><span class="guide-item-title">4. التحسين والمقررات الإضافية (الفصول 2 إلى 6):</span> يمكنك نقل مقرر ناجح (50 إلى 99.5) للتحسين وفق ضوابط الفصول (مع مراعاة شرط 24 ساعة في الفصل الأول للتحسين في الفصل الثاني واستثناء مقرري المواطنة 201 و301 وفق الضوابط)، أو إضافة مقرر إضافي / تعلم ذاتي مع إمكانية إلغاء أو حذف أي إضافة.</li>
                     <li><span class="guide-item-title">5. الدور الثاني وقيود الساعات والترفيع:</span> في نهاية السنة الأولى (بعد ف2، بحد أقصى 12 ساعة للدور الثاني وبشرط 24 ساعة مجتازة) والسنة الثانية (بعد ف4، بحد أقصى 12 ساعة وبشرط 68 ساعة مجتازة) والسنة الثالثة (بعد ف6، بحد أقصى 20 ساعة وبشرط 132 ساعة مجتازة)، يُطرح الدور الثاني للمستوفين مع حساب معدل فصلي للدور الثاني بعد كل سنة دراسية. كما يُشترط 36 ساعة للانتقال للسنة الثانية و80 ساعة للسنة الثالثة (وإلا يُعد الطالب جزئياً)، و156 ساعة مع خلو السجل من الرسوب لإظهار التقرير النهائي.</li>
                     <li><span class="guide-item-title">6. نقاط القوة والضعف، اقتراح المسار، ومستكشف المقررات بالساعات:</span> قبل اختيار المسار يعرض النظام نقاط القوة والضعف والمسار المقترح اعتماداً على متوسط المواد العلمية والتجارية والأدبية مع تأكيد أن القرار يعتمد على قدراتك وميولك والدرجات مقياس لقدراتك، كما يتيح زر «استعراض مقررات المسارات التخصصية بالساعات» تصفح مقررات الفصول 3 إلى 6 وساعاتها في أي وقت.</li>
-                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول ومعدل الدور الثاني والمعدل التراكمي والرسوم البيانية وتقييم الحاسبة من 5 نجوم وزر «إرسال التقرير عبر واتساب».</li>
+                    <li><span class="guide-item-title">7. التقرير النهائي والرسم البياني ومشاركة واتساب:</span> عند استكمال 156 ساعة دون رسوب يظهر التقرير النهائي متضمناً ملخص الفصول ومعدل الدور الثاني والمعدل التراكمي والرسم البياني الذي تتلون أعمدته حسب التقدير وتقييم الحاسبة من 5 نجوم وزر «إرسال التقرير عبر واتساب».</li>
+                    <li><span class="guide-item-title">8. حساب التراكمي من المعدلات الفصلية (دون درجات المقررات):</span> أدخل المعدل الفصلي لكل فصل أنهيته ليظهر معدلك التراكمي فوراً. ساعات كل فصل محددة مسبقاً وفق الخطة الدراسية (26 ساعة)، ويمكنك تعديلها إذا اختلفت ساعاتك بسبب تحسين أو مقرر إضافي. ويظهر لك رسم بياني تتلون أعمدته حسب التقدير بألوان الحلقات نفسها، ويمكنك إرساله عبر واتساب أو حفظه كصورة، مع إمكانية تقييم الحاسبة.</li>
                 </ul>
             </div>
 
@@ -1603,11 +1669,133 @@
             <button type="button" class="btn" onclick="startUnifiedSemesters()">
                 البدء بإدخال علامات الفصل الأول <i class="fa-solid fa-arrow-left"></i>
             </button>
+            <button type="button" class="btn btn-quick" onclick="openQuickGpa('step1')">
+                <i class="fa-solid fa-bolt"></i> لا أرغب بإدخال درجات المقررات: حساب التراكمي من المعدلات الفصلية
+            </button>
             <button type="button" class="btn btn-outline-info" style="margin-top: 10px;" onclick="showSection('stepIntroDetails')">
                 <i class="fa-solid fa-circle-info"></i> تعليمات الاستخدام لكل عناصر الحاسبة (اختياري)
             </button>
             <button type="button" class="btn btn-secondary" onclick="showSection('stepIntro')">
                 <i class="fa-solid fa-arrow-right"></i> العودة إلى الصفحة الأولى
+            </button>
+        </div>
+
+        <!-- Quick Cumulative GPA: from semester GPAs only -->
+        <div id="stepQuick" class="step-section">
+            <h2 style="margin-bottom: 8px; color: var(--primary); font-size: 1.1rem;">
+                <i class="fa-solid fa-bolt"></i> حساب التراكمي من المعدلات الفصلية
+            </h2>
+            <p style="margin-bottom: 14px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.7;">
+                أدخل المعدل الفصلي لكل فصل أنهيته، واترك الفصول التي لم تدرسها فارغة.
+            </p>
+
+            <div class="dashboard-shell">
+                <div class="circular-gpa-card">
+                    <div class="gpa-ring" id="quickGpaRing">
+                        <div class="gpa-ring-inner">
+                            <div class="gpa-ring-val" id="quickCumPct">0.0%</div>
+                            <div class="gpa-ring-status" id="quickRingLabel">-</div>
+                        </div>
+                    </div>
+                    <div class="gpa-ring-meta">
+                        <div class="gpa-ring-title">المعدل التراكمي</div>
+                        <div class="gpa-ring-sub" id="quickRatingSub">التقدير العام: -</div>
+                        <span class="tier-pill tier-neutral" id="quickTierBadge">بانتظار المعدلات</span>
+                    </div>
+                </div>
+                <div class="quick-grid">
+                    <div class="dash-card">
+                        <div class="label">الفصول المدخلة</div>
+                        <div class="value" id="quickSemCount">0</div>
+                        <div class="sub-value">من 6 فصول</div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="label">الساعات المحتسبة</div>
+                        <div class="value" id="quickHoursTotal">0</div>
+                        <div class="sub-value">في المعدل</div>
+                    </div>
+                    <div class="dash-card">
+                        <div class="label">أعلى معدل فصلي</div>
+                        <div class="value" id="quickBest">-</div>
+                        <div class="sub-value" id="quickBestSem">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="quick-table">
+                    <thead>
+                        <tr>
+                            <th>الفصل</th>
+                            <th>المعدل الفصلي</th>
+                            <th>الساعات</th>
+                            <th>التراكمي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="quickTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="group-clarification-box" style="margin-top: 0; margin-bottom: 4px;">
+                • الساعات محددة وفق الخطة الدراسية؛ عدّلها فقط إذا اختلفت ساعاتك بسبب <strong>تحسين</strong> أو <strong>مقرر إضافي</strong>.<br>
+                • إذا اجتزت مقرراً في الدور الثاني، فأدخل معدل الفصل <strong>بعد احتساب درجة الدور الثاني</strong>.<br>
+                • لا يمكن معرفة الساعات المجتازة أو المتبقية من المعدل الفصلي وحده؛ لمعرفتها استخدم إدخال درجات المقررات.
+            </div>
+
+            <div id="quickExtras" style="display: none; margin-top: 14px;">
+                <div class="chart-card">
+                    <div class="chart-header-row">
+                        <div class="chart-title">
+                            <i class="fa-solid fa-chart-line"></i> رسم بياني لمعدلاتك (%)
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-box"></span> المعدل الفصلي</span>
+                            <span class="legend-item"><span class="legend-line"></span> المعدل التراكمي</span>
+                        </div>
+                    </div>
+                    <div class="tier-legend"></div>
+                    <canvas id="quickChart" role="img" aria-label="رسم بياني للمعدل الفصلي والتراكمي، والقيم نفسها مذكورة في الجدول"></canvas>
+                </div>
+
+                <div class="rating-box">
+                    <div class="rating-title">
+                        <i class="fa-solid fa-star" style="color: #f59e0b;"></i> قيّم تجربتك مع الحاسبة (اختياري)
+                    </div>
+                    <div class="stars-row" id="quickStarsRow">
+                        <button type="button" class="star-btn" data-star="1" onclick="setCalculatorRating(1)" aria-label="نجمة 1">★</button>
+                        <button type="button" class="star-btn" data-star="2" onclick="setCalculatorRating(2)" aria-label="نجمتان 2">★</button>
+                        <button type="button" class="star-btn" data-star="3" onclick="setCalculatorRating(3)" aria-label="3 نجوم">★</button>
+                        <button type="button" class="star-btn" data-star="4" onclick="setCalculatorRating(4)" aria-label="4 نجوم">★</button>
+                        <button type="button" class="star-btn" data-star="5" onclick="setCalculatorRating(5)" aria-label="5 نجوم - أعلى درجة">★</button>
+                    </div>
+                    <div class="rating-label-text" id="quickRatingLabel"></div>
+                    <button type="button" class="btn btn-quick" id="quickRateBtn" onclick="submitQuickRating()">
+                        <i class="fa-solid fa-paper-plane"></i> إرسال التقييم
+                    </button>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="quickName">اسم الطالب في التقرير (اختياري):</label>
+                    <input type="text" id="quickName" maxlength="60" placeholder="يظهر في الصورة والرسالة">
+                </div>
+                <button type="button" class="btn btn-whatsapp" onclick="shareQuickReport()">
+                    <i class="fa-brands fa-whatsapp"></i> إرسال التقرير مع الرسم عبر واتساب
+                </button>
+                <button type="button" class="btn btn-outline-info" style="margin-top: 10px;" onclick="saveQuickImage()">
+                    <i class="fa-solid fa-image"></i> حفظ التقرير كصورة
+                </button>
+                <div class="quick-status" id="quickStatus" role="status"></div>
+                <hr style="border: none; border-top: 1px dashed #cbd5e1; margin: 16px 0 6px;">
+            </div>
+
+            <button type="button" class="btn" onclick="openCalculatorFromIntro()">
+                <i class="fa-solid fa-list-check"></i> الانتقال إلى إدخال درجات المقررات
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="clearQuickGpa()">
+                <i class="fa-solid fa-eraser"></i> مسح المعدلات
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="showSection(quickReturnSection)">
+                <i class="fa-solid fa-arrow-right"></i> رجوع
             </button>
         </div>
 
@@ -1826,6 +2014,7 @@
                         <span class="legend-item"><span class="legend-line"></span> المعدل التراكمي</span>
                     </div>
                 </div>
+                <div class="tier-legend"></div>
                 <div class="chart-canvas-wrap">
                     <canvas id="gpaChart" width="740" height="300"></canvas>
                 </div>
@@ -2287,6 +2476,7 @@
 
     let pendingReturnAction = null;
     let calculatorRating = 0;
+    let quickRatingSent = false;
 
     const ratingDescriptions = {
         1: "نجمة واحدة من 5 — ضعيف",
@@ -2297,7 +2487,7 @@
     };
 
     function renderCalculatorRatingUI() {
-        const btns = document.querySelectorAll('#starsRow .star-btn');
+        const btns = document.querySelectorAll('.stars-row .star-btn');
         btns.forEach(btn => {
             const val = parseInt(btn.getAttribute('data-star'), 10);
             btn.classList.toggle('active', val <= calculatorRating);
@@ -2308,6 +2498,16 @@
             labelEl.textContent = calculatorRating > 0
                 ? ratingDescriptions[calculatorRating]
                 : "لم يتم اختيار تقييم بعد (الحد الأدنى: نجمة واحدة)";
+        }
+
+        const quickLabel = document.getElementById('quickRatingLabel');
+        if (quickLabel) {
+            quickLabel.textContent = quickRatingSent
+                ? `شكراً لك، تم إرسال تقييمك (${calculatorRating}/5)`
+                : (calculatorRating > 0 ? ratingDescriptions[calculatorRating] : "اختر من 1 إلى 5 نجوم");
+            document.getElementById('quickRateBtn').style.display = quickRatingSent ? "none" : "flex";
+            document.getElementById('quickRateBtn').disabled = calculatorRating < 1;
+            document.querySelectorAll('#quickStarsRow .star-btn').forEach(btn => { btn.disabled = quickRatingSent; });
         }
 
         const errEl = document.getElementById('ratingErrorText');
@@ -2370,6 +2570,21 @@
             badgeClass: "tier-red"
         };
     }
+
+    // Chart bars use the same tier colors as the GPA rings
+    const chartTierLegend = [
+        { min: 90, label: "ممتاز" },
+        { min: 80, label: "جيد جداً" },
+        { min: 70, label: "جيد" },
+        { min: 60, label: "متوسط" },
+        { min: 0, label: "أقل من 60%" }
+    ].map(t => ({ ...t, color: getGpaColorTier(t.min, true).color }));
+
+    document.querySelectorAll('.tier-legend').forEach(el => {
+        el.innerHTML = chartTierLegend.map(t =>
+            `<span class="legend-item"><span class="legend-box" style="background: ${t.color};"></span> ${t.label}</span>`
+        ).join("");
+    });
 
     function applyCircularGpaStyle(ringId, pct, hasActiveCourses, ringLabelId, tierBadgeId) {
         const ringEl = document.getElementById(ringId);
@@ -3926,133 +4141,17 @@
     }
 
     function renderFinalChart() {
-        const canvas = document.getElementById('gpaChart');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const width = canvas.width;
-        const height = canvas.height;
-        ctx.clearRect(0, 0, width, height);
-
-        const padLeft = 50;
-        const padRight = 24;
-        const padTop = 34;
-        const padBottom = 42;
-        const plotW = width - padLeft - padRight;
-        const plotH = height - padTop - padBottom;
-
-        ctx.font = 'bold 11px Cairo, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-
-        [0, 25, 50, 75, 100].forEach(val => {
-            const y = padTop + plotH - (val / 100) * plotH;
-            ctx.strokeStyle = val === 50 ? '#fca5a5' : '#e5e7eb';
-            ctx.lineWidth = val === 50 ? 1.5 : 1;
-            ctx.beginPath();
-            ctx.moveTo(padLeft, y);
-            ctx.lineTo(width - padRight, y);
-            ctx.stroke();
-
-            ctx.fillStyle = '#6b7280';
-            ctx.fillText(`${val}%`, padLeft - 7, y);
-        });
-
-        let runningWeighted = 0;
-        let runningCredits = 0;
-
-        const semStats = semOrder.map((sKey) => {
+        let weighted = 0;
+        let credits = 0;
+        const stats = [];
+        semOrder.forEach(sKey => {
             const m = computeSemesterMetrics(sKey);
-            const active = m.activeCredits > 0;
-            if (active) {
-                runningWeighted += m.weightedSum;
-                runningCredits += m.activeCredits;
-            }
-            const cumVal = runningCredits > 0 ? parseFloat((runningWeighted / runningCredits).toFixed(1)) : null;
-
-            return {
-                label: semShortLabels[sKey],
-                semPct: active ? parseFloat(m.pctFormatted) : null,
-                cumPct: cumVal,
-                active
-            };
+            if (m.activeCredits === 0) return;
+            weighted += m.weightedSum;
+            credits += m.activeCredits;
+            stats.push({ sKey, gpa: m.pct, cum: weighted / credits });
         });
-
-        const barSlotW = plotW / semStats.length;
-        const barW = Math.min(46, barSlotW * 0.48);
-
-        const cumPoints = [];
-        semStats.forEach((st, idx) => {
-            const centerX = padLeft + barSlotW * idx + barSlotW / 2;
-            const valForBar = st.active ? st.semPct : 0;
-            const barH = (valForBar / 100) * plotH;
-            const y = padTop + plotH - barH;
-
-            const grad = ctx.createLinearGradient(0, y, 0, padTop + plotH);
-            grad.addColorStop(0, '#2d6a4f');
-            grad.addColorStop(1, '#52b788');
-
-            ctx.fillStyle = st.active ? grad : '#e2e8f0';
-            ctx.beginPath();
-            ctx.roundRect(centerX - barW / 2, y, barW, Math.max(barH, 2), [6, 6, 0, 0]);
-            ctx.fill();
-
-            ctx.fillStyle = '#1b4332';
-            ctx.font = 'bold 10.5px Cairo, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(st.active ? `ف:${st.semPct.toFixed(1)}%` : '-', centerX, Math.max(padTop - 12, y - 10));
-
-            ctx.fillStyle = '#374151';
-            ctx.font = 'bold 11px Cairo, sans-serif';
-            ctx.fillText(st.label, centerX, padTop + plotH + 16);
-
-            if (st.active && st.cumPct !== null) {
-                const cumY = padTop + plotH - (st.cumPct / 100) * plotH;
-                cumPoints.push({ x: centerX, y: cumY, val: st.cumPct, barTopY: y });
-            }
-        });
-
-        if (cumPoints.length > 0) {
-            ctx.save();
-            ctx.strokeStyle = '#0369a1';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            cumPoints.forEach((pt, i) => {
-                if (i === 0) ctx.moveTo(pt.x, pt.y);
-                else ctx.lineTo(pt.x, pt.y);
-            });
-            ctx.stroke();
-
-            cumPoints.forEach((pt) => {
-                ctx.fillStyle = '#ffffff';
-                ctx.strokeStyle = '#0369a1';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                const nearTop = Math.abs(pt.y - pt.barTopY) < 22;
-                const badgeY = nearTop ? Math.min(padTop + plotH - 12, pt.y + 15) : Math.max(padTop + 10, pt.y - 14);
-                const labelTxt = `ت:${pt.val.toFixed(1)}%`;
-
-                ctx.font = 'bold 10px Cairo, sans-serif';
-                const textW = ctx.measureText(labelTxt).width + 8;
-
-                ctx.fillStyle = '#e0f2fe';
-                ctx.strokeStyle = '#0284c7';
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.roundRect(pt.x - textW / 2, badgeY - 8, textW, 16, 5);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#0369a1';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(labelTxt, pt.x, badgeY);
-            });
-            ctx.restore();
-        }
+        paintGpaChart(document.getElementById('gpaChart'), stats);
     }
 
     function showFinalReport() {
@@ -4151,12 +4250,364 @@
         text += `إعداد المرشد الأكاديمي والمهني عبدالنبي منصور محمد آل سعيد\n`;
         text += `مع تمنيات أعضاء مكتب الإرشاد الأكاديمي والمهني لك بالتوفيق والنجاح`;
 
-        trackStage(`rate_${calculatorRating}`);
+        if (!quickRatingSent) trackStage(`rate_${calculatorRating}`);
         trackStage('share');
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
+    // --- Quick Cumulative GPA (from semester GPAs, independent of course grades) ---
+    const quickSemNames = {
+        sem1: "الأول", sem2: "الثاني", sem3: "الثالث",
+        sem4: "الرابع", sem5: "الخامس", sem6: "السادس"
+    };
+    // Plan hours are identical (26) for both groups and all four tracks
+    const quickPlanHours = {};
+    semOrder.forEach(sKey => {
+        const src = coursesData[specSemOrder.includes(sKey) ? "chem_bio" : "level1_A"][sKey];
+        quickPlanHours[sKey] = src.reduce((sum, c) => sum + c.credits, 0);
+    });
+    const QUICK_MAX_SEM_HOURS = 60;
+    let quickReturnSection = 'stepIntro';
+    let quickReport = { stats: [], pct: 0, hours: 0, rating: "-" };
+
+    function openQuickGpa(fromSection) {
+        quickReturnSection = fromSection;
+        document.getElementById('liveDashboard').style.display = "none";
+        if (!document.getElementById('quickTableBody').children.length) clearQuickGpa();
+        const nameEl = document.getElementById('quickName');
+        if (!nameEl.value) nameEl.value = document.getElementById('studentName').value.trim();
+        renderCalculatorRatingUI();
+        showSection('stepQuick');
+        renderQuickChart();
+        window.scrollTo(0, 0);
+    }
+
+    function clearQuickGpa() {
+        document.getElementById('quickTableBody').innerHTML = semOrder.map(sKey => `
+            <tr>
+                <td><strong>${quickSemNames[sKey]}</strong></td>
+                <td>
+                    <input type="text" id="quick_gpa_${sKey}" class="grade-input" inputmode="decimal" autocomplete="off"
+                           placeholder="0-100" aria-label="المعدل الفصلي للفصل ${quickSemNames[sKey]}"
+                           oninput="handleQuickInput(this, 100, 'quick_err_${sKey}')">
+                    <div id="quick_err_${sKey}" class="error-msg">يجب أن لا يتجاوز المعدل 100</div>
+                </td>
+                <td>
+                    <input type="text" id="quick_hrs_${sKey}" class="grade-input quick-hours" inputmode="numeric" autocomplete="off"
+                           value="${quickPlanHours[sKey]}" aria-label="ساعات الفصل ${quickSemNames[sKey]}"
+                           oninput="handleQuickInput(this, ${QUICK_MAX_SEM_HOURS}, null)"
+                           onblur="restoreQuickHours(this, '${sKey}')">
+                </td>
+                <td class="quick-cum" id="quick_cum_${sKey}">-</td>
+            </tr>
+        `).join("");
+        updateQuickGpa();
+    }
+
+    // Accepts Arabic digits and Arabic decimal separators as well
+    function handleQuickInput(inputEl, max, errId) {
+        let raw = inputEl.value
+            .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+            .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+            .replace(/[٫,،]/g, '.');
+        raw = errId ? raw.replace(/[^0-9.]/g, '').replace(/(\..*?)\./g, '$1') : raw.replace(/[^0-9]/g, '');
+
+        const tooHigh = parseFloat(raw) > max;
+        if (tooHigh) raw = String(max);
+        if (inputEl.value !== raw) inputEl.value = raw;
+        if (errId) document.getElementById(errId).style.display = tooHigh ? "block" : "none";
+        updateQuickGpa();
+    }
+
+    function restoreQuickHours(inputEl, sKey) {
+        if (!(parseInt(inputEl.value, 10) > 0)) {
+            inputEl.value = quickPlanHours[sKey];
+            updateQuickGpa();
+        }
+    }
+
+    function updateQuickGpa() {
+        let weighted = 0;
+        let hours = 0;
+        let count = 0;
+        let best = null;
+        const stats = [];
+
+        semOrder.forEach(sKey => {
+            const gpa = parseFloat(document.getElementById(`quick_gpa_${sKey}`).value);
+            const hrs = parseInt(document.getElementById(`quick_hrs_${sKey}`).value, 10);
+            const cumCell = document.getElementById(`quick_cum_${sKey}`);
+            if (isNaN(gpa) || !(hrs > 0)) {
+                cumCell.textContent = "-";
+                return;
+            }
+            weighted += gpa * hrs;
+            hours += hrs;
+            count += 1;
+            if (!best || gpa > best.gpa) best = { gpa, sKey };
+            cumCell.textContent = `${(weighted / hours).toFixed(1)}%`;
+            stats.push({ sKey, gpa, cum: weighted / hours });
+        });
+
+        const pct = hours > 0 ? weighted / hours : 0;
+        const rating = hours > 0 ? getRatingInfo(pct).short : "-";
+        document.getElementById('quickCumPct').textContent = `${pct.toFixed(1)}%`;
+        document.getElementById('quickRatingSub').textContent = `التقدير العام: ${rating}`;
+        document.getElementById('quickSemCount').textContent = count;
+        document.getElementById('quickHoursTotal').textContent = hours;
+        document.getElementById('quickBest').textContent = best ? `${best.gpa.toFixed(1)}%` : "-";
+        document.getElementById('quickBestSem').textContent = best ? `الفصل ${quickSemNames[best.sKey]}` : "-";
+
+        applyCircularGpaStyle('quickGpaRing', pct, hours > 0, 'quickRingLabel', 'quickTierBadge');
+        if (hours === 0) {
+            document.getElementById('quickTierBadge').textContent = "بانتظار المعدلات";
+        } else if (pct < 60) {
+            // Keep the ring wording consistent with the rating (50-59.9 is a pass)
+            document.getElementById('quickRingLabel').textContent = rating;
+            document.getElementById('quickTierBadge').textContent = rating;
+        }
+
+        quickReport = { stats, pct, hours, rating };
+        document.getElementById('quickStatus').textContent = "";
+        document.getElementById('quickExtras').style.display = count > 0 ? "block" : "none";
+        renderQuickChart();
+    }
+
+    function renderQuickChart() {
+        paintGpaChart(document.getElementById('quickChart'), quickReport.stats);
+    }
+
+    // Draws at the real displayed size, so that text stays sharp on phones
+    function paintGpaChart(canvas, stats) {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !stats.length) return;
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        drawGpaChart(ctx, stats, 0, 0, w, h, 1);
+    }
+
+    function fillRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+        else ctx.rect(x, y, w, h);
+        ctx.fill();
+    }
+
+    // Bars: semester GPA. Line: cumulative GPA. k scales text and marks.
+    function drawGpaChart(ctx, stats, x0, y0, w, h, k) {
+        const left = x0 + 30 * k;
+        const right = x0 + w;
+        const top = y0 + 28 * k;
+        const bottom = y0 + h - 42 * k;
+        const yOf = val => bottom - (val / 100) * (bottom - top);
+        const font = (size, weight) => `${weight} ${size * k}px Cairo, sans-serif`;
+
+        ctx.save();
+        ctx.textBaseline = 'middle';
+        [0, 25, 50, 75, 100].forEach(val => {
+            ctx.strokeStyle = val === 50 ? '#fca5a5' : '#e5e7eb';
+            ctx.lineWidth = k;
+            ctx.beginPath();
+            ctx.moveTo(left, yOf(val));
+            ctx.lineTo(right, yOf(val));
+            ctx.stroke();
+            ctx.fillStyle = '#6b7280';
+            ctx.font = font(10.5, 600);
+            ctx.textAlign = 'right';
+            ctx.fillText(String(val), left - 6 * k, yOf(val));
+        });
+
+        // Right to left, so that the first semester is on the right like the page
+        const slot = (right - left) / stats.length;
+        const barW = Math.min(40 * k, slot * 0.55);
+        const points = stats.map((st, i) => ({ ...st, x: right - slot * (i + 0.5), y: yOf(st.cum) }));
+
+        ctx.textAlign = 'center';
+        points.forEach(pt => {
+            const barTop = yOf(pt.gpa);
+            ctx.fillStyle = getGpaColorTier(pt.gpa, true).color;
+            fillRoundedRect(ctx, pt.x - barW / 2, barTop, barW, Math.max(bottom - barTop, 1), [4 * k, 4 * k, 0, 0]);
+            ctx.fillStyle = '#4b5563';
+            ctx.font = font(11, 700);
+            ctx.fillText(semShortLabels[pt.sKey], pt.x, bottom + 13 * k);
+            ctx.fillStyle = '#1b4332';
+            ctx.font = font(12, 700);
+            ctx.fillText(pt.gpa.toFixed(1), pt.x, bottom + 31 * k);
+        });
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2 * k;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        points.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y)));
+        ctx.stroke();
+
+        points.forEach(pt => {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 6 * k, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4 * k, 0, Math.PI * 2);
+            ctx.fill();
+
+            const label = pt.cum.toFixed(1);
+            ctx.font = font(11, 700);
+            const lw = ctx.measureText(label).width + 8 * k;
+            ctx.fillStyle = '#e2e8f0';
+            fillRoundedRect(ctx, pt.x - lw / 2, pt.y - 25 * k, lw, 16 * k, 5 * k);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText(label, pt.x, pt.y - 16.5 * k);
+        });
+        ctx.restore();
+    }
+
+    function buildQuickReportCanvas() {
+        const W = 1080, H = 1350;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        const name = document.getElementById('quickName').value.trim();
+
+        const text = (str, x, y, size, weight, color, align = 'center', maxW = W - 120) => {
+            ctx.direction = 'rtl';
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = color;
+            ctx.font = `${weight} ${size}px Cairo, sans-serif`;
+            const measured = ctx.measureText(str).width;
+            if (measured > maxW) ctx.font = `${weight} ${Math.floor(size * maxW / measured)}px Cairo, sans-serif`;
+            ctx.fillText(str, x, y);
+        };
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        const grad = ctx.createLinearGradient(0, 0, W, 190);
+        grad.addColorStop(0, '#143628');
+        grad.addColorStop(1, '#2d6a4f');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, 190);
+        text('حاسبة التعاون للمعدل الفصلي والتراكمي', W / 2, 78, 48, 900, '#ffffff');
+        text('مدرسة التعاون الثانوية للبنين - مملكة البحرين', W / 2, 140, 30, 600, '#d8f3dc');
+
+        if (name) text(`الطالب: ${name}`, W / 2, 245, 38, 700, '#1f2937');
+
+        ctx.fillStyle = '#f1f8f5';
+        fillRoundedRect(ctx, 60, 290, W - 120, 210, 24);
+        text('المعدل التراكمي', W - 110, 365, 42, 900, '#1b4332', 'right', 480);
+        text(`التقدير: ${quickReport.rating} | الساعات المحتسبة: ${quickReport.hours}`, W - 110, 430, 30, 700, '#374151', 'right', 520);
+        text(`${quickReport.pct.toFixed(1)}%`, 260, 395, 100, 900, '#1b4332', 'center', 340);
+
+        // Legend: series, then rating colors
+        ctx.fillStyle = '#94a3b8';
+        fillRoundedRect(ctx, W - 90, 530, 28, 28, 6);
+        text('المعدل الفصلي % (الأعمدة)', W - 105, 545, 27, 700, '#374151', 'right');
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(W - 560, 541, 40, 6);
+        text('المعدل التراكمي % (الخط)', W - 575, 545, 27, 700, '#374151', 'right');
+        chartTierLegend.forEach((t, i) => {
+            const right = W - 62 - i * 190;
+            ctx.fillStyle = t.color;
+            fillRoundedRect(ctx, right - 28, 585, 28, 28, 6);
+            text(t.label, right - 40, 600, 26, 700, '#374151', 'right', 150);
+        });
+
+        drawGpaChart(ctx, quickReport.stats, 50, 628, W - 110, 590, 2.4);
+
+        text('محسوب من معدلات أدخلها الطالب، وليس كشف درجات رسمياً', W / 2, 1258, 27, 700, '#6b7280');
+        text('مكتب الإرشاد الأكاديمي والمهني', W / 2, 1306, 27, 700, '#2d6a4f');
+        return canvas;
+    }
+
+    function buildQuickReportText() {
+        const name = document.getElementById('quickName').value.trim();
+        let text = `📊 *تقرير حاسبة التعاون: المعدل التراكمي* 📊\n`;
+        text += `🏫 مدرسة التعاون الثانوية للبنين\n`;
+        if (name) text += `👤 الطالب: ${name}\n`;
+        text += `\n`;
+        quickReport.stats.forEach(st => {
+            text += `📌 الفصل ${quickSemNames[st.sKey]}: ${st.gpa.toFixed(1)}% (التراكمي: ${st.cum.toFixed(1)}%)\n`;
+        });
+        text += `\n⭐ *المعدل التراكمي: ${quickReport.pct.toFixed(1)}% (${quickReport.rating})*\n`;
+        text += `⏱️ الساعات المحتسبة: ${quickReport.hours} ساعة\n`;
+        if (calculatorRating > 0) {
+            text += `🌟 *تقييم الحاسبة:* ${'★'.repeat(calculatorRating)}${'☆'.repeat(5 - calculatorRating)} (${calculatorRating}/5)\n`;
+        }
+        text += `\nمحسوب من معدلات أدخلها الطالب، وليس كشف درجات رسمياً.`;
+        return text;
+    }
+
+    // Built synchronously: phones only open the share sheet directly from the tap
+    function quickImageFile() {
+        const bin = atob(buildQuickReportCanvas().toDataURL('image/png').split(',')[1]);
+        const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0));
+        return new File([bytes], 'altaawun-gpa.png', { type: 'image/png' });
+    }
+
+    function downloadQuickFile(file) {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function saveQuickImage() {
+        downloadQuickFile(quickImageFile());
+        document.getElementById('quickStatus').textContent = "تم تجهيز الصورة، وستجدها في التنزيلات.";
+    }
+
+    async function shareQuickReport() {
+        const status = document.getElementById('quickStatus');
+        const file = quickImageFile();
+        const text = buildQuickReportText();
+        const isPhone = window.matchMedia('(pointer: coarse)').matches;
+
+        if (isPhone && navigator.canShare && navigator.canShare({ files: [file] })) {
+            status.textContent = "اختر واتساب من قائمة المشاركة.";
+            try {
+                await navigator.share({ files: [file], text });
+                status.textContent = "";
+                return;
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    status.textContent = "";
+                    return;
+                }
+            }
+        }
+
+        // A WhatsApp link carries text only, so the image is saved for attaching
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        downloadQuickFile(file);
+        status.textContent = "فتحنا واتساب بنص التقرير، وحفظنا صورة الرسم البياني في التنزيلات لترفقها بالرسالة.";
+    }
+
+    function submitQuickRating() {
+        if (calculatorRating < 1 || quickRatingSent) return;
+        trackStage(`rate_${calculatorRating}`);
+        quickRatingSent = true;
+        renderCalculatorRatingUI();
+    }
+
+    function redrawVisibleCharts() {
+        renderQuickChart();
+        renderFinalChart();
+    }
+    window.addEventListener('resize', redrawVisibleCharts);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawVisibleCharts);
+
     function resetAll() {
+        clearQuickGpa();
         state = {
             name: "",
             group: "A",
@@ -4173,6 +4624,8 @@
             resitContext: null
         };
         calculatorRating = 0;
+        quickRatingSent = false;
+        document.getElementById('quickName').value = "";
         renderCalculatorRatingUI();
         document.getElementById('studentName').value = "";
         document.getElementById('liveDashboard').style.display = "none";
